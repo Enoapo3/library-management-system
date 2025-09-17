@@ -1,4 +1,4 @@
-package com.turkcell.intro.web.service;
+package com.turkcell.intro.web;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

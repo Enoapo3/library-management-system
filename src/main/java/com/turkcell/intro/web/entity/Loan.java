@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name = "loans", schema = "lb")
+@Table(name = "loans")
 public class Loan
 {
     /**

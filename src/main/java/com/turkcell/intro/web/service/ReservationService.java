@@ -8,7 +8,9 @@ import com.turkcell.intro.web.dto.reservation.response.GetByIdReservationRespons
 import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.entity.Reservation;
 import com.turkcell.intro.web.mapper.ReservationMapper;
+import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.repository.ReservationRepository;
+import com.turkcell.intro.web.rules.MemberBusinessRules;
 import com.turkcell.intro.web.rules.ReservationBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;

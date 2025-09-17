@@ -3,7 +3,7 @@ package com.turkcell.intro.web.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "fines", schema = "lb")
+@Table(name = "fines")
 public class Fine
 {
     /**

@@ -7,7 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 @Entity
-@Table(name = "books", schema = "lb")
+@Table(name = "books")
 public class Book
 {
    /**
