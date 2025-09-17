@@ -17,7 +17,7 @@ public class FineBusinessRules {
     }
 
     /**
-     * Ceza miktarının pozitif olması kuralı
+     * Ceza miktarının pozitif olması kuralı.
      */
     public void fineAmountMustBePositive(double amount) {
         if (amount <= 0)
