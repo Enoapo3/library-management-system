@@ -5,23 +5,95 @@ import jakarta.persistence.*;
 
 import java.util.List;
 
+@Entity
 public class Member
 {
+    /**
+     * Üye kimliği
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "member_id")
     private int id;
+    
+    /**
+     * Üye adı
+     */
+    @Column(name = "first_name")
+    private String firstName;
+    
+    /**
+     * Üye soyadı
+     */
+    @Column(name = "last_name")
+    private String lastName;
 
+    /**
+     * Cezalar listesi
+     */
     @OneToMany(mappedBy = "member")
     @JsonIgnore
     private List<Fine> fines;
 
+    /**
+     * Ödünç almalar listesi
+     */
     @OneToMany(mappedBy = "member")
     @JsonIgnore
     private List<Loan> loans;
 
+    /**
+     * Rezervasyonlar listesi
+     */
     @OneToMany(mappedBy = "member")
     @JsonIgnore
     private List<Reservation> reservations;
+    
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+    
+    public String getFirstName() {
+        return firstName;
+    }
+    
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+    
+    public String getLastName() {
+        return lastName;
+    }
+    
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public List<Fine> getFines() {
+        return fines;
+    }
+
+    public void setFines(List<Fine> fines) {
+        this.fines = fines;
+    }
+
+    public List<Loan> getLoans() {
+        return loans;
+    }
+
+    public void setLoans(List<Loan> loans) {
+        this.loans = loans;
+    }
+
+    public List<Reservation> getReservations() {
+        return reservations;
+    }
+
+    public void setReservations(List<Reservation> reservations) {
+        this.reservations = reservations;
+    }
 }

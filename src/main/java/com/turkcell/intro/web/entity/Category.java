@@ -9,13 +9,23 @@ import java.util.List;
 @Table(name="categories")
 public class Category
 {
+    /**
+     * Kategori kimliği
+     */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "category_id")
     private int id;
+    
+    /**
+     * Kategori adı
+     */
     @Column(name = "name")
     private String name;
 
+    /**
+     * Kitaplar listesi
+     */
     @OneToMany(mappedBy = "category")
     @JsonIgnore
     private List<Book> books;

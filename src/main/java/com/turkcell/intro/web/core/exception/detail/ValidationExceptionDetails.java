@@ -5,6 +5,7 @@ import org.springframework.validation.ObjectError;
 import java.util.List;
 
 public class ValidationExceptionDetails extends ExceptionDetails {
+
     private List<ObjectError> validationErrors;
 
     public ValidationExceptionDetails(String message, List<ObjectError> validationErrors) {
