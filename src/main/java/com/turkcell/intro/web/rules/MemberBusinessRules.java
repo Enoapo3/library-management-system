@@ -35,6 +35,10 @@ public class MemberBusinessRules {
         if (!updateMemberRequest.getPhone().isBlank()) {
             member.setPhone(updateMemberRequest.getPhone());
         }
+
+        if (updateMemberRequest.getMembership() != null) {
+            member.setMemberShip(updateMemberRequest.getMembership());
+        }
     }
 
 }

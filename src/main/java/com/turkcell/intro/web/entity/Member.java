@@ -1,6 +1,7 @@
 package com.turkcell.intro.web.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.turkcell.intro.web.enums.Membership;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -33,6 +34,10 @@ public class Member
 
     @Column(name = "phone")
     private String phone;
+
+    @Column(name = "membership_level")
+    @Enumerated(EnumType.STRING)
+    private Membership memberShip;
 
     /**
      * Cezalar listesi
@@ -109,5 +114,13 @@ public class Member
 
     public void setReservations(List<Reservation> reservations) {
         this.reservations = reservations;
+    }
+
+    public Membership getMemberShip() {
+        return memberShip;
+    }
+
+    public void setMemberShip(Membership memberShip) {
+        this.memberShip = memberShip;
     }
 }

@@ -1,5 +1,6 @@
 package com.turkcell.intro.web.dto.member.request;
 
+import com.turkcell.intro.web.enums.Membership;
 import jakarta.validation.constraints.*;
 
 public class UpdateMemberRequest {
@@ -24,6 +25,8 @@ public class UpdateMemberRequest {
             message = "Geçerli bir cep telefonu giriniz (örn. 05XXXXXXXXX)"
     )
     private String phone;
+
+    private Membership membership;
 
     public int getId() {
         return id;
@@ -63,5 +66,13 @@ public class UpdateMemberRequest {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public Membership getMembership() {
+        return membership;
+    }
+
+    public void setMembership(Membership membership) {
+        this.membership = membership;
     }
 }

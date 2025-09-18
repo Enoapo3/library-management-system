@@ -1,9 +1,7 @@
 package com.turkcell.intro.web.dto.member.request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import com.turkcell.intro.web.enums.Membership;
+import jakarta.validation.constraints.*;
 
 public class CreateMemberRequest {
     @NotBlank
@@ -26,6 +24,9 @@ public class CreateMemberRequest {
             message = "Geçerli bir cep telefonu giriniz (örn. 05XXXXXXXXX)"
     )
     private String phone;
+
+    @NotNull
+    private Membership membership;
 
     public String getFirstName() {
         return firstName;
@@ -57,5 +58,13 @@ public class CreateMemberRequest {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public Membership getMembership() {
+        return membership;
+    }
+
+    public void setMembership(Membership membership) {
+        this.membership = membership;
     }
 }
