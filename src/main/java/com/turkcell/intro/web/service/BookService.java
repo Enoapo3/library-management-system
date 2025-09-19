@@ -1,0 +1,93 @@
+package com.turkcell.intro.web.service;
+import com.turkcell.intro.web.dto.book.request.CreateBookRequest;
+import com.turkcell.intro.web.dto.book.request.UpdateBookRequest;
+import com.turkcell.intro.web.dto.book.response.CreatedBookResponse;
+import com.turkcell.intro.web.dto.book.response.GetAllBookResponse;
+import com.turkcell.intro.web.dto.book.response.GetByIdBookResponse;
+import com.turkcell.intro.web.entity.Book;
+import com.turkcell.intro.web.enums.Status;
+import com.turkcell.intro.web.mapper.BookMapper;
+import com.turkcell.intro.web.repository.BookRepository;
+import com.turkcell.intro.web.repository.CategoryRepository;
+import com.turkcell.intro.web.rules.BookBusinessRules;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Service;
+import org.webjars.NotFoundException;
+
+import java.util.List;
+
+@Service
+public class BookService {
+    private final BookRepository bookRepository;
+    private final BookMapper bookMapper;
+    private final BookBusinessRules bookBusinessRules;
+    private final CategoryRepository categoryRepository;
+
+    public BookService(BookRepository bookRepository,
+                       CategoryRepository categoryRepository,
+                       BookBusinessRules bookBusinessRules,
+                       BookMapper bookMapper) {
+        this.bookRepository = bookRepository;
+        this.categoryRepository = categoryRepository;
+        this.bookBusinessRules = bookBusinessRules;
+        this.bookMapper = BookMapper.INSTANCE;
+    }
+
+    public CreatedBookResponse add(@Valid CreateBookRequest createBookRequest) {
+        Book book = bookMapper.createBookRequestToBook(createBookRequest);
+        book = bookRepository.save(book);
+
+        return bookMapper.bookToCreatedBookResponse(book);
+    }
+
+    public void update(@Valid UpdateBookRequest updateBookRequest) {
+        Book book = bookRepository.findById(updateBookRequest.getId())
+                .orElseThrow(() -> new NotFoundException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
+        book.setIsbn(updateBookRequest.getIsbn());
+        book.setTitle(updateBookRequest.getTitle());
+        book.setAuthor(updateBookRequest.getAuthor());
+        book.setStatus(updateBookRequest.getStatus());
+        book.setAvailableCopies(updateBookRequest.getAvailableCopies());
+        book.setTotalCopies(updateBookRequest.getTotalCopies());
+        book.setPublishDate(updateBookRequest.getPublishDate());
+
+        bookRepository.save(book);
+    }
+
+    public GetByIdBookResponse getById(@Valid int id) {
+        Book book = bookRepository.findById(id).
+                orElseThrow(()-> new NotFoundException("Kitap " + id + " bulunamadı!"));
+
+        return bookMapper.getByIdBookResponse(book);
+    }
+
+    public List<GetAllBookResponse> getAll() {
+        List<Book> books = bookRepository.findAll();
+        return bookMapper.getAllBooksResponse(books);
+    }
+
+    public void delete(@Valid int id) {bookRepository.deleteById(id);}
+
+    public void updateBookCopies(int id, int delta) {
+        Book book = bookRepository.findById(id).
+                orElseThrow(()-> new NotFoundException("Kitap " + id + " bulunamadı!"));
+
+        int newTotalCopies = book.getTotalCopies() + delta;
+        int newAvailableCopies = book.getAvailableCopies() + delta;
+        bookBusinessRules.checkBookCopies(newTotalCopies, newAvailableCopies);
+        book.setAvailableCopies(newAvailableCopies);
+        book.setTotalCopies(newTotalCopies);
+
+        bookRepository.save(book);
+    }
+
+    public List<GetAllBookResponse> GetAllBooks(String isbn, String title, String author, Status available) {
+
+
+        String str = available.name();
+        List<Book> books = bookRepository.findByFilters( isbn, title, author, str);
+        return bookMapper.getAllBooksResponse(books);
+
+    }
+
+}

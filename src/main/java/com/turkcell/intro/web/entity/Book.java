@@ -1,6 +1,10 @@
 package com.turkcell.intro.web.entity;
 
+import com.turkcell.intro.web.enums.Status;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+
+
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -10,20 +14,19 @@ import java.util.List;
 @Table(name = "books")
 public class Book
 {
-   /**
-    * Kitap kimliği
-    */
-   @Id
-   @GeneratedValue(strategy = GenerationType.IDENTITY)
-
-   @Column(name = "book_id")
+    /**
+     * Kitap kimliği
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "book_id")
     private int id;
 
-   /**
-    * Kitap başlığı
-    */
-   @Column(name = "tittle")
-    private String tittle;
+    /**
+     * Kitap başlığıbo
+     */
+    @Column(name = "title")
+    private String title;
 
     /**
      * Yazar
@@ -47,19 +50,21 @@ public class Book
      * Durum
      */
     @Column(name = "status")
-    private boolean status;
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
 
     /**
      * Toplam kopya sayısı
      */
     @Column(name = "total_copies")
-    private String totalCopies;
+    private int totalCopies;
 
     /**
      * Mevcut kopya sayısı
      */
     @Column(name = "available_copies")
-    private String availableCopies;
+    private int availableCopies;
 
     /**
      * Kategori ilişkisi
@@ -74,7 +79,7 @@ public class Book
     @OneToMany(mappedBy = "book")
     @JsonIgnore
     private List<Loan> loans;
-    
+
     public int getId() {
         return id;
     }
@@ -83,12 +88,12 @@ public class Book
         this.id = id;
     }
 
-    public String getTittle() {
-        return tittle;
+    public String getTitle() {
+        return title;
     }
 
-    public void setTittle(String tittle) {
-        this.tittle = tittle;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
     public String getAuthor() {
@@ -115,27 +120,28 @@ public class Book
         this.isbn = isbn;
     }
 
-    public boolean isStatus() {
-        return status;
-    }
-
-    public void setStatus(boolean status) {
-        this.status = status;
-    }
-
-    public String getTotalCopies() {
+    public int getTotalCopies() {
         return totalCopies;
     }
 
-    public void setTotalCopies(String totalCopies) {
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+
+    public void setTotalCopies(int totalCopies) {
         this.totalCopies = totalCopies;
     }
 
-    public String getAvailableCopies() {
+    public int getAvailableCopies() {
         return availableCopies;
     }
 
-    public void setAvailableCopies(String availableCopies) {
+    public void setAvailableCopies(int availableCopies) {
         this.availableCopies = availableCopies;
     }
 
