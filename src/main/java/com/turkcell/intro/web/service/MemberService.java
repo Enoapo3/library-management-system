@@ -34,6 +34,9 @@ public class MemberService {
     }
 
     public MemberResponse add(@Valid CreateMemberRequest createMemberRequest) {
+        // email benzersiz mi
+        memberBusinessRules.emailShouldBeUnique(createMemberRequest.getEmail());
+        
         Member member = memberMapper.createMemberRequestToMember(createMemberRequest);
         member = memberRepository.save(member);
 
@@ -58,6 +61,9 @@ public class MemberService {
     }
 
     public RegisteredMemberResponse register(CreateMemberRequest request){
+        // email benzersiz mi
+        memberBusinessRules.emailShouldBeUnique(request.getEmail());
+        
         Member member = new Member();
         member.setEmail(request.getEmail());
         member.setPassword(passwordEncoder.encode(request.getPassword()));
