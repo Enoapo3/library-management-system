@@ -147,4 +147,14 @@ public class Member
     public void setPassword(String password) {
         this.password = password;
     }
+    
+    // Aktif kiralama sayısı için metod
+    public int getActiveLoansCount() {
+        if (loans == null) {
+            return 0;
+        }4
+        return (int) loans.stream()
+                .filter(loan -> !loan.isReturned())
+                .count();
+    }
 }
