@@ -5,6 +5,7 @@ import com.turkcell.intro.web.dto.reservation.response.CreatedReservationRespons
 import com.turkcell.intro.web.dto.reservation.response.GetAllReservationResponse;
 import com.turkcell.intro.web.dto.reservation.response.GetByIdReservationResponse;
 import com.turkcell.intro.web.entity.Reservation;
+import com.turkcell.intro.web.enums.ReservationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -27,7 +28,7 @@ public interface ReservationMapper {
     @Mapping(target = "member", ignore = true)
     @Mapping(target = "book", ignore = true)
     @Mapping(target = "reservationId", ignore = true)
-    @Mapping(target = "active", constant = "true")
+    @Mapping(target = "status", constant = "ACTIVE")
     Reservation createReservationRequestToReservation(CreateReservationRequest createReservationRequest);
 
     /**
