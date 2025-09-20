@@ -1,7 +1,10 @@
 package com.turkcell.intro.web.rules;
 
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.member.request.UpdateMemberRequest;
 import com.turkcell.intro.web.entity.Member;
+import com.turkcell.intro.web.enums.Membership;
+import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.repository.MemberRepository;
 import org.springframework.stereotype.Component;
 import org.webjars.NotFoundException;
@@ -40,5 +43,24 @@ public class MemberBusinessRules {
             member.setMemberShip(updateMemberRequest.getMembership());
         }
     }
+    
+    // Email'in benzersiz olma kuralı
+    public void emailShouldBeUnique(String email) {
+        if (memberRepository.findByEmail(email).isPresent()) {
+            throw new BusinessException("Bu email zaten kayıtlı!");
+        }
+    }
+    
+    // Üyelik seviyelerine göre kitap kiralama adedi kuralı gold ise 5 adet standart ise 3 adet
+    public void checkLoanLimit(Member member) {
+        int maxLoans = (member.getMemberShip() == Membership.GOLD) ? 5 : 3;
 
+    }
+    
+    // Status durumu banned olanlar kitap kiralayamama kuralı
+    public void bannedMemberCannotBorrowOrReserve(Member member) {
+        if (member.getStatus() == Status.BANNED) {
+            throw new BusinessException("Yasaklı olduğunuz için kitap kiralayamaz, rezervasyon yapamazsınız!");
+        }
+    }
 }
