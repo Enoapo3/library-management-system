@@ -1,5 +1,6 @@
 package com.turkcell.intro.web.dto.reservation.request;
 
+import com.turkcell.intro.web.enums.ReservationStatus;
 import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 /**
@@ -13,7 +14,7 @@ public class UpdateReservationRequest {
     private Date expireAt;
     
     @NotNull
-    private boolean isActive;
+    private ReservationStatus status;
     
     @NotNull
     private int memberId;
@@ -34,12 +35,12 @@ public class UpdateReservationRequest {
         this.expireAt = expireAt;
     }
 
-    public boolean isActive() {
-        return isActive;
+    public ReservationStatus getStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
     }
 
     public int getMemberId() {
