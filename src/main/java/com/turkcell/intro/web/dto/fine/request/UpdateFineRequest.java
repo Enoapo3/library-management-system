@@ -1,5 +1,7 @@
 package com.turkcell.intro.web.dto.fine.request;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -10,38 +12,38 @@ public class UpdateFineRequest {
     /**
      * Ceza kimliği (boş olamaz)
      */
-    @NotNull
+    @NotNull(message = "Fine ID is required")
     private int id;
     
     /**
      * Ceza miktarı (boş olamaz, pozitif olmalı)
      */
-    @NotNull
-    @Positive
+    @NotNull(message = "Ceza miktarı gerekli")
+    @DecimalMin(value = "0.01", message = "Ceza miktarı 0'dan büyük olmalıdır.")
     private double amount;
     
     /**
      * Ceza ödeme durumu (boş olamaz)
      */
-    @NotNull
+    @NotNull(message = "Ceza ödeme durumu boş olamaz!")
     private boolean paid;
     
     /**
      * Üye kimliği (boş olamaz)
      */
-    @NotNull
+    @NotNull(message = "Üye id gerekli!")
     private int memberId;
     
     /**
      * Personel adı (boş olamaz)
      */
-    @NotNull
+    @NotBlank(message = "Personel ismi gerekli!")
     private String staffFirstName;
     
     /**
      * Personel soyadı (boş olamaz)
      */
-    @NotNull
+    @NotBlank(message = "Personel soy ismi gerekli!")
     private String staffLastName;
 
     public int getId() {
