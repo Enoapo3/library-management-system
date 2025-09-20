@@ -1,5 +1,7 @@
 package com.turkcell.intro.web.dto.fine.request;
 
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -11,7 +13,7 @@ public class CreateFineRequest {
      * Ceza miktarı (boş olamaz, pozitif olmalı)
      */
     @NotNull
-    @Positive
+    @DecimalMin(value = "0.01", message = "Ceza miktarı 0'dan büyük olmalıdır")
     private double amount;
     
     /**
@@ -23,13 +25,13 @@ public class CreateFineRequest {
     /**
      * Personel adı (boş olamaz)
      */
-    @NotNull
+    @NotBlank
     private String staffFirstName;
     
     /**
      * Personel soyadı (boş olamaz)
      */
-    @NotNull
+    @NotBlank
     private String staffLastName;
 
     public double getAmount() {
