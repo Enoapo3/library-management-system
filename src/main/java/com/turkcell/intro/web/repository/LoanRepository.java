@@ -11,6 +11,9 @@ import java.util.Optional;
 @Repository
 public interface LoanRepository extends JpaRepository<Loan, Integer> {
 
+    // Belirli bir üyeye ait loan'ları getir (tüm durumlar)
+    List<Loan> findByMemberId(int memberId);
+
     // Belirli bir üyeye ait açık loan'ları getir
     List<Loan> findByMemberIdAndStatus(int memberId, LoanStatus status);
 
