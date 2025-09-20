@@ -4,6 +4,8 @@ import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.loan.request.CreateLoanRequest;
 import com.turkcell.intro.web.dto.loan.request.ReturnLoanRequest;
 import com.turkcell.intro.web.dto.loan.response.CreatedLoanResponse;
+import com.turkcell.intro.web.dto.loan.response.GetAllLoanResponse;
+import com.turkcell.intro.web.dto.loan.response.GetLoanByIdResponse;
 import com.turkcell.intro.web.entity.*;
 import com.turkcell.intro.web.enums.LoanStatus;
 import com.turkcell.intro.web.enums.Membership;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class LoanService {
@@ -215,4 +218,20 @@ public class LoanService {
         // 6. Sabit ceza oluştur
         fineService.createFixedFine(loan.getMember().getId(), fixedAmount, description);
     }
+    
+    // Üyeye ait ödünç işlemleri (isteğe bağlı olarak duruma göre filtreleme)
+    public List<GetAllLoanResponse> getLoansByMemberId(int memberId, LoanStatus status) {
+        List<Loan> loans;
+        
+        if (status != null) {
+            // Eğer durum belirtilmişse, hem üye kimliği hem de duruma göre filtrele
+            loans = loanRepository.findByMemberIdAndStatus(memberId, status);
+        } else {
+            // Eğer durum belirtilmemişse, üyeye ait tüm ödünç işlemlerini getir
+            loans = loanRepository.findByMemberId(memberId);
+        }
+        
+        return loanMapper.toGetAllLoanResponseList(loans);
+    }
+    
 }
