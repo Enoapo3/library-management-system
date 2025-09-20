@@ -8,6 +8,7 @@ import com.turkcell.intro.web.dto.reservation.response.GetByIdReservationRespons
 import com.turkcell.intro.web.entity.Book;
 import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.entity.Reservation;
+import com.turkcell.intro.web.enums.ReservationStatus;
 import com.turkcell.intro.web.mapper.ReservationMapper;
 import com.turkcell.intro.web.repository.BookRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
@@ -66,10 +67,17 @@ public class ReservationService {
         
         // Kitap rezerve edilebilir mi?
         bookBusinessRules.inactiveBookCannotBeReserved(book);
+        
+        // availableCopies == 0 ise rezervasyon açılabilir
+        reservationBusinessRules.bookMustHaveNoAvailableCopies(book);
+        
+        // Üyenin aynı kitap için aktif rezervasyonu birden fazla olamaz
+        reservationBusinessRules.memberCannotHaveMultipleActiveReservationsForMemberBook(member, book);
 
         Reservation reservation = reservationMapper.createReservationRequestToReservation(createReservationRequest);
         reservation.setMember(member);
         reservation.setBook(book);
+        reservation.setStatus(ReservationStatus.ACTIVE);
         reservation = reservationRepository.save(reservation);
 
         return reservationMapper.reservationToCreatedReservationResponse(reservation);
@@ -83,7 +91,7 @@ public class ReservationService {
                 .orElseThrow(() -> new NotFoundException("Rezervasyon " + updateReservationRequest.getReservationId() + " bulunamadı!"));
 
         reservation.setExpireAt(updateReservationRequest.getExpireAt());
-        reservation.setActive(updateReservationRequest.isActive());
+        reservation.setStatus(updateReservationRequest.getStatus());
         
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateReservationRequest.getMemberId());
         // Üye banlı mı
