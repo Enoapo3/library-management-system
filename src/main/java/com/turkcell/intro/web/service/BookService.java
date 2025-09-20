@@ -106,8 +106,19 @@ public class BookService {
         reservationBusinessRules.checkAndCancelExpiredReservations(book);
     }
 
+    // Kitapları filtreleyerek getir
+    public List<GetAllBookResponse> getAll(String isbn, String title, String author, Boolean available) {
+        String statusParam = null;
+        if (available != null) {
+            statusParam = available ? "available" : "not_available";
+        }
+        
+        List<Book> books = bookRepository.findByFilters(isbn, title, author, statusParam);
+        return bookMapper.getAllBooksResponse(books);
+    }
+
     public List<GetAllBookResponse> GetAllBooks(String isbn, String title, String author, Status available) {
-        String str = available.name();
+        String str = available != null ? available.name() : null;
         List<Book> books = bookRepository.findByFilters( isbn, title, author, str);
         return bookMapper.getAllBooksResponse(books);
     }
