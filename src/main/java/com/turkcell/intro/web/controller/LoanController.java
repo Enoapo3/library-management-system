@@ -1,6 +1,8 @@
 package com.turkcell.intro.web.controller;
 
 import com.turkcell.intro.web.dto.loan.request.CreateLoanRequest;
+import com.turkcell.intro.web.dto.loan.request.HandleLostOrDamagedBookRequest;
+import com.turkcell.intro.web.dto.loan.request.ReturnLoanRequest;
 import com.turkcell.intro.web.dto.loan.response.CreatedLoanResponse;
 import com.turkcell.intro.web.service.LoanService;
 import jakarta.validation.Valid;
@@ -25,5 +27,22 @@ public class LoanController {
         return ResponseEntity.ok(response); // 200 OK + response
     }
 
-    // 🔜 ReturnLoan işlemi eklenirse buraya POST /return gibi yeni metotlar gelir.
+    // Ödünç iade endpoint'i
+    @PostMapping("/return")
+    public ResponseEntity<Void> returnLoan(@RequestBody @Valid ReturnLoanRequest request) {
+        loanService.returnLoan(request);
+        return ResponseEntity.ok().build();
+    }
+    
+    // Kayıp veya hasarlı kitap durumunu işleme endpoint'i
+    @PostMapping("/handle-lost-or-damaged")
+    public ResponseEntity<Void> handleLostOrDamagedBook(@RequestBody @Valid HandleLostOrDamagedBookRequest request) {
+        loanService.handleLostOrDamagedBook(
+            request.getLoanId(), 
+            request.getStatus(), 
+            request.getFixedAmount(), 
+            request.getDescription()
+        );
+        return ResponseEntity.ok().build();
+    }
 }
