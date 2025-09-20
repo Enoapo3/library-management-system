@@ -1,9 +1,14 @@
 package com.turkcell.intro.web.enums;
 
 public enum Status {
-    AVALIABLE,
+    AVAILABLE,
     INAVAILABLE,
     LOST,
     DAMAGED,
-    ARCHIVED
+    ARCHIVED,
+    ACTIVE,  // Kitap için
+    INACTIVE, // Kitap için
+    BANNED // Üye için
 }
+
+

@@ -35,4 +35,4 @@ public interface BookRepository extends JpaRepository<Book, Integer> {
                              @Param("status") String available);
 }
 
-}
+

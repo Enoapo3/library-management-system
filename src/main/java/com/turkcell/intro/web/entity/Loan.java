@@ -1,5 +1,6 @@
 package com.turkcell.intro.web.entity;
 
+import com.turkcell.intro.web.enums.LoanStatus;
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -54,6 +55,18 @@ public class Loan
     @ManyToOne()
     @JoinColumn(name = "member_id", nullable = false)
     private Member member;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private LoanStatus status;
+
+    public LoanStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(LoanStatus status) {
+        this.status = status;
+    }
     
     public int getId() {
         return id;
@@ -110,4 +123,5 @@ public class Loan
     public void setMember(Member member) {
         this.member = member;
     }
+
 }

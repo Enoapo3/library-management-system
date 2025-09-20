@@ -2,6 +2,7 @@ package com.turkcell.intro.web.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.turkcell.intro.web.enums.Membership;
+import com.turkcell.intro.web.enums.Status;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -40,6 +41,17 @@ public class Member
     @Enumerated(EnumType.STRING)
     private Membership memberShip;
 
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
     /**
      * Cezalar listesi
      */
