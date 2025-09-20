@@ -34,6 +34,7 @@ public class LoanService {
     private final BookBusinessRules bookBusinessRules;
     private final LoanBusinessRules loanBusinessRules;
     private final BookService bookService;
+    private final FineService fineService;
 
     public LoanService(
             LoanRepository loanRepository,
@@ -44,7 +45,8 @@ public class LoanService {
             MemberBusinessRules memberBusinessRules,
             BookBusinessRules bookBusinessRules,
             LoanBusinessRules loanBusinessRules,
-            BookService bookService
+            BookService bookService,
+            FineService fineService
     ) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
@@ -55,6 +57,7 @@ public class LoanService {
         this.bookBusinessRules = bookBusinessRules;
         this.loanBusinessRules = loanBusinessRules;
         this.bookService = bookService;
+        this.fineService = fineService;
     }
 
     @Transactional
@@ -173,5 +176,43 @@ public class LoanService {
         calendar.setTime(date);
         calendar.add(Calendar.DAY_OF_YEAR, days);
         return calendar.getTime();
+    }
+    
+    /**
+     * Kitap LOST veya DAMAGED durumunda sabit ceza oluşturur
+     * 
+     * @param loanId Kitap ödünç işlemi kimliği
+     * @param status Kitap durumu (LOST veya DAMAGED)
+     * @param fixedAmount Sabit ceza miktarı (örn: kitap bedeli + işlem ücreti)
+     * @param description Ceza açıklaması
+     */
+    @Transactional
+    public void handleLostOrDamagedBook(int loanId, Status status, double fixedAmount, String description) {
+        // 1. Loan mevcut mu?
+        Loan loan = loanRepository.findById(loanId)
+                .orElseThrow(() -> new BusinessException("Ödünç işlemi bulunamadı."));
+
+        // 2. Loan zaten iade edilmiş mi?
+        if (loan.isReturned()) {
+            throw new BusinessException("Bu ödünç işlemi zaten iade edilmiş.");
+        }
+
+        // 3. Sadece LOST veya DAMAGED durumları için çalışır
+        if (status != Status.LOST && status != Status.DAMAGED) {
+            throw new BusinessException("Sadece LOST veya DAMAGED durumları için ceza oluşturulabilir.");
+        }
+
+        // 4. Kitap durumunu güncelle
+        Book book = loan.getBook();
+        book.setStatus(status);
+        bookRepository.save(book);
+
+        // 5. Loan'u CLOSED olarak işaretle
+        loan.setReturned(true);
+        loan.setStatus(LoanStatus.CLOSED);
+        loanRepository.save(loan);
+
+        // 6. Sabit ceza oluştur
+        fineService.createFixedFine(loan.getMember().getId(), fixedAmount, description);
     }
 }
