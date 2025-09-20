@@ -34,6 +34,12 @@ public class BookService {
     }
 
     public CreatedBookResponse add(@Valid CreateBookRequest createBookRequest) {
+        // ISBN benzersizlik kontrolü
+        bookBusinessRules.bookIsbnMustBeUnique(createBookRequest.getIsbn());
+        
+        // Kopya sayıları kontrolü
+        bookBusinessRules.checkBookCopies(createBookRequest.getTotalCopies(), createBookRequest.getAvailableCopies());
+
         Book book = bookMapper.createBookRequestToBook(createBookRequest);
         book = bookRepository.save(book);
 
@@ -43,6 +49,15 @@ public class BookService {
     public void update(@Valid UpdateBookRequest updateBookRequest) {
         Book book = bookRepository.findById(updateBookRequest.getId())
                 .orElseThrow(() -> new NotFoundException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
+        
+        // ISBN benzersizlik kontrolü (kendi ID'si hariç)
+        if (!book.getIsbn().equals(updateBookRequest.getIsbn())) {
+            bookBusinessRules.bookIsbnMustBeUnique(updateBookRequest.getIsbn(), updateBookRequest.getId());
+        }
+        
+        // Kopya sayıları kontrolü
+        bookBusinessRules.checkBookCopies(updateBookRequest.getTotalCopies(), updateBookRequest.getAvailableCopies());
+        
         book.setIsbn(updateBookRequest.getIsbn());
         book.setTitle(updateBookRequest.getTitle());
         book.setAuthor(updateBookRequest.getAuthor());
