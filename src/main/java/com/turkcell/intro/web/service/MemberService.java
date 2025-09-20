@@ -1,13 +1,20 @@
 package com.turkcell.intro.web.service;
 
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.member.request.CreateMemberRequest;
+import com.turkcell.intro.web.dto.member.request.LoginMemberRequest;
 import com.turkcell.intro.web.dto.member.request.UpdateMemberRequest;
+import com.turkcell.intro.web.dto.member.response.LoginedMemberResponse;
 import com.turkcell.intro.web.dto.member.response.MemberResponse;
+import com.turkcell.intro.web.dto.member.response.RegisteredMemberResponse;
 import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.mapper.MemberMapper;
 import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import jakarta.validation.Valid;
+import jdk.jfr.Registered;
+import org.apache.juli.logging.Log;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,11 +24,13 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final MemberMapper memberMapper;
     private final MemberBusinessRules memberBusinessRules;
+    private final PasswordEncoder passwordEncoder;
 
-    public MemberService(MemberRepository memberRepository, MemberMapper memberMapper, MemberBusinessRules memberBusinessRules) {
+    public MemberService(MemberRepository memberRepository, MemberMapper memberMapper, MemberBusinessRules memberBusinessRules,PasswordEncoder passwordEncoder) {
         this.memberRepository = memberRepository;
         this.memberBusinessRules = memberBusinessRules;
         this.memberMapper = MemberMapper.INSTANCE;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public MemberResponse add(@Valid CreateMemberRequest createMemberRequest) {
@@ -46,5 +55,26 @@ public class MemberService {
     public List<MemberResponse> getAll() {
         List<Member> members = memberRepository.findAll();
         return memberMapper.memberListToMemberResponseList(members);
+    }
+
+    public RegisteredMemberResponse register(CreateMemberRequest request){
+        Member member = new Member();
+        member.setEmail(request.getEmail());
+        member.setPassword(passwordEncoder.encode(request.getPassword()));
+        memberRepository.save(member);
+        RegisteredMemberResponse response = new RegisteredMemberResponse();
+        response.setEmail(member.getEmail());
+        return response;
+    }
+
+    public LoginedMemberResponse login(LoginMemberRequest request){
+        Member member = memberRepository.findByEmail(request.getEmail()).orElseThrow(() -> new BusinessException("Wrong email or password."));
+        if (!passwordEncoder.matches(request.getPassword(), member.getPassword() ))
+            throw new BusinessException("Wrong email or password.");
+
+        LoginedMemberResponse response = new LoginedMemberResponse();
+        response.setToken("abc123");
+        return response;
+
     }
 }

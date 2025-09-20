@@ -18,6 +18,8 @@ public class CreateMemberRequest {
             message = "Geçerli bir e-posta adresi giriniz.")
     private String email;
 
+    private String password;
+
     @NotBlank
     @Pattern(
             regexp = "^05\\d{9}$",
@@ -66,5 +68,13 @@ public class CreateMemberRequest {
 
     public void setMembership(Membership membership) {
         this.membership = membership;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

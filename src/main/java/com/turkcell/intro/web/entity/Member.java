@@ -34,6 +34,9 @@ public class Member
     @Column(name = "email")
     private String email;
 
+    @Column(name = "password")
+    private String password;
+
     @Column(name = "phone")
     private String phone;
 
@@ -135,5 +138,13 @@ public class Member
 
     public void setMemberShip(Membership memberShip) {
         this.memberShip = memberShip;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }
