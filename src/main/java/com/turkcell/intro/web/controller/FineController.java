@@ -25,6 +25,23 @@ public class FineController {
     }
 
     /**
+     * Üyeye ait cezaları getirme işlemi
+     */
+    @GetMapping("/members/{memberId}")
+    public List<GetAllFineResponse> getFinesByMemberId(@PathVariable int memberId) {
+        return fineService.getFinesByMemberId(memberId);
+    }
+
+    /**
+     * Ceza ödeme işlemi
+     */
+    @PostMapping("/{id}/pay")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void payFine(@PathVariable int id) {
+        fineService.payFine(id);
+    }
+
+    /**
      * Ceza ekleme işlemi
      */
     @PostMapping
