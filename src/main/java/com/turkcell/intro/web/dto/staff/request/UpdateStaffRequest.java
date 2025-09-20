@@ -2,18 +2,20 @@ package com.turkcell.intro.web.dto.staff.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class UpdateStaffRequest {
-    @NotNull
+    @NotNull(message = "Yetkili id gerekli!")
+    @Positive(message = "Yetkili idsi 0'dan büyük olmalı!")
     private int id;
-    
-    @NotBlank
-    @Size(min = 2, max = 50)
+
+    @NotBlank(message = "isim gerekli!")
+    @Size(min = 2, max = 50, message = "isim 2 ile 50 karakter arasında olmalı!")
     private String firstName;
-    
-    @NotBlank
-    @Size(min = 2, max = 50)
+
+    @NotBlank(message = "Soyisim gerekli!")
+    @Size(min = 2, max = 50, message = "Soyisim 2 ile 50 karakter arasında olmalı!")
     private String lastName;
 
     public int getId() {
