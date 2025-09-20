@@ -6,12 +6,12 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class UpdateCategoryRequest {
-    @NotNull
-    @Positive
+    @NotNull(message = "Kategori id gerekli!")
+    @Positive(message = "Kategori id pozitif olmalıdır!")
     private int id;
 
-    @NotBlank
-    @Size(min = 10, max = 200)
+    @NotBlank(message = "Kategori ismi gerekli!")
+    @Size(min = 2, max = 200, message = "Kategori ismi 2 ile 200 karakter arasında olabilir.")
     private String name;
 
     public String getName() {
