@@ -18,6 +18,8 @@ public class CreateMemberRequest {
             message = "Geçerli bir e-posta adresi giriniz.")
     private String email;
 
+    @NotBlank
+    @Size(min = 6, message = "Şifre en az 6 karakter olmalıdır")
     private String password;
 
     @NotBlank
