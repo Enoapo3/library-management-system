@@ -12,6 +12,7 @@ import com.turkcell.intro.web.mapper.FineMapper;
 import com.turkcell.intro.web.repository.FineRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.repository.StaffRepository;
+import com.turkcell.intro.web.rules.FineBusinessRules;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import com.turkcell.intro.web.rules.StaffBusinessRules;
 import jakarta.validation.Valid;
@@ -32,18 +33,21 @@ public class FineService {
     private final StaffRepository staffRepository;
     private final MemberBusinessRules memberBusinessRules;
     private final StaffBusinessRules staffBusinessRules;
+    private final FineBusinessRules fineBusinessRules;
     private final FineMapper fineMapper;
 
     public FineService(FineRepository fineRepository,
                        MemberRepository memberRepository,
                        StaffRepository staffRepository,
                        MemberBusinessRules memberBusinessRules,
-                       StaffBusinessRules staffBusinessRules) {
+                       StaffBusinessRules staffBusinessRules,
+                       FineBusinessRules fineBusinessRules) {
         this.fineRepository = fineRepository;
         this.memberRepository = memberRepository;
         this.staffRepository = staffRepository;
         this.memberBusinessRules = memberBusinessRules;
         this.staffBusinessRules = staffBusinessRules;
+        this.fineBusinessRules = fineBusinessRules;
         this.fineMapper = FineMapper.INSTANCE;
     }
 
@@ -53,7 +57,6 @@ public class FineService {
     public CreatedFineResponse add(@Valid CreateFineRequest createFineRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createFineRequest.getMemberId());
         
-
         Staff staff = staffRepository.findAll().stream().findFirst()
                 .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
 
@@ -79,7 +82,6 @@ public class FineService {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateFineRequest.getMemberId());
         fine.setMember(member);
         
-
         Staff staff = staffRepository.findAll().stream().findFirst()
                 .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
         fine.setStaff(staff);
@@ -121,5 +123,49 @@ public class FineService {
         
         fine.setPaid(true);
         fineRepository.save(fine);
+    }
+    
+    /**
+     * Sabit ceza miktarı ile ceza oluşturma (LOST/DAMAGE durumları için)
+     * 
+     * @param memberId Üye kimliği
+     * @param fixedAmount Sabit ceza miktarı (örn: kitap bedeli + işlem ücreti)
+     * @param description Ceza açıklaması
+     * @return Oluşturulan ceza bilgileri
+     */
+    public CreatedFineResponse createFixedFine(int memberId, double fixedAmount, String description) {
+        // Üye kontrolü
+        Member member = memberBusinessRules.memberShouldExistWithGivenId(memberId);
+        
+        // Ceza miktarı pozitif olmalı
+        fineBusinessRules.fineAmountMustBePositive(fixedAmount);
+        
+        // Personel bulma (ilk personeli al)
+        Staff staff = staffRepository.findAll().stream().findFirst()
+                .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
+
+        // Ceza oluşturma
+        Fine fine = new Fine();
+        fine.setAmount(fixedAmount);
+        fine.setPaid(false);
+        fine.setMember(member);
+        fine.setStaff(staff);
+        
+        // Açıklama alanı eklemek için ileride genişletilebilir
+        
+        fine = fineRepository.save(fine);
+
+        return fineMapper.fineToCreatedFineResponse(fine);
+    }
+    
+    /**
+     * Üyenin ödenmemiş cezası olup olmadığını kontrol eder
+     * 
+     * @param memberId Üye kimliği
+     * @return true eğer ödenmemiş ceza varsa, aksi halde false
+     */
+    public boolean hasUnpaidFines(int memberId) {
+        Member member = memberBusinessRules.memberShouldExistWithGivenId(memberId);
+        return fineBusinessRules.hasUnpaidFines(member);
     }
 }
