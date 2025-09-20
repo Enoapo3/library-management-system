@@ -2,8 +2,11 @@ package com.turkcell.intro.web.rules;
 
 import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.entity.Fine;
+import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.repository.FineRepository;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * Ceza iş kuralları
@@ -43,5 +46,27 @@ public class FineBusinessRules {
 
         if (fine.isPaid())
             throw new BusinessException("Ödenmiş ceza güncellenemez!");
+    }
+    
+    /**
+     * Üyenin ödenmemiş cezası olup olmadığını kontrol eder
+     * 
+     * @param member Kontrol edilecek üye
+     * @return true eğer ödenmemiş ceza varsa, aksi halde false
+     */
+    public boolean hasUnpaidFines(Member member) {
+        List<Fine> fines = fineRepository.findByMemberId(member.getId());
+        return fines.stream().anyMatch(fine -> !fine.isPaid());
+    }
+    
+    /**
+     * Üyenin ödenmemiş cezası varsa hata fırlatır
+     * 
+     * @param member Kontrol edilecek üye
+     */
+    public void memberMustNotHaveUnpaidFines(Member member) {
+        if (hasUnpaidFines(member)) {
+            throw new BusinessException("Üyenin ödenmemiş cezası bulunduğu için işlem yapılamaz!");
+        }
     }
 }
