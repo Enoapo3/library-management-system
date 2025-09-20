@@ -1,20 +1,25 @@
 package com.turkcell.intro.web.dto.reservation.response;
 
+import com.turkcell.intro.web.enums.ReservationStatus;
+
 import java.util.Date;
 
+/**
+ * Oluşturulan rezervasyon yanıt DTO'su
+ */
 public class CreatedReservationResponse {
     private int reservationId;
     private Date expireAt;
-    private boolean isActive;
+    private ReservationStatus status;
     private String memberName;
 
     public CreatedReservationResponse() {
     }
 
-    public CreatedReservationResponse(int reservationId, Date expireAt, boolean isActive, String memberName) {
+    public CreatedReservationResponse(int reservationId, Date expireAt, ReservationStatus status, String memberName) {
         this.reservationId = reservationId;
         this.expireAt = expireAt;
-        this.isActive = isActive;
+        this.status = status;
         this.memberName = memberName;
     }
 
@@ -34,12 +39,12 @@ public class CreatedReservationResponse {
         this.expireAt = expireAt;
     }
 
-    public boolean isActive() {
-        return isActive;
+    public ReservationStatus getStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
     }
 
     public String getMemberName() {
