@@ -11,6 +11,7 @@ import com.turkcell.intro.web.mapper.LoanMapper;
 import com.turkcell.intro.web.repository.BookRepository;
 import com.turkcell.intro.web.repository.LoanRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
+import com.turkcell.intro.web.rules.BookBusinessRules;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -26,19 +27,22 @@ public class LoanService {
     private final MemberRepository memberRepository;
     private final LoanMapper loanMapper;
     private final MemberBusinessRules memberBusinessRules;
+    private final BookBusinessRules bookBusinessRules;
 
     public LoanService(
             LoanRepository loanRepository,
             BookRepository bookRepository,
             MemberRepository memberRepository,
             LoanMapper loanMapper,
-            MemberBusinessRules memberBusinessRules
+            MemberBusinessRules memberBusinessRules,
+            BookBusinessRules bookBusinessRules
     ) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
         this.memberRepository = memberRepository;
         this.loanMapper = loanMapper;
         this.memberBusinessRules = memberBusinessRules;
+        this.bookBusinessRules = bookBusinessRules;
     }
 
     @Transactional
@@ -56,10 +60,8 @@ public class LoanService {
         Book book = bookRepository.findById(request.getBookId())
                 .orElseThrow(() -> new BusinessException("Kitap bulunamadı."));
 
-        // 5. Kitap aktif mi?
-        if (book.getStatus() == Status.INACTIVE){
-            throw new BusinessException("Kitap şu anda ödünç verilemez.");
-        }
+        // 5. Kitap ödünç verilebilir mi? (aktif mi?)
+        bookBusinessRules.inactiveBookCannotBeLoaned(book);
 
         // 6. Kitap stokta mı?
         if (book.getAvailableCopies() <= 0) {
