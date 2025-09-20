@@ -23,16 +23,14 @@ public interface BookRepository extends JpaRepository<Book, Integer> {
 
     Page<Book> findByStatus(Status status, Pageable pageable);
 
-    // Custom query methods for filtering
+    // Filtreleme için özel sorgu metotları
     @Query("SELECT b FROM Book b WHERE " +
             "(:isbn IS NULL OR b.isbn = :isbn) AND " +
             "(:title IS NULL OR LOWER(b.title) LIKE LOWER(CONCAT('%', :title, '%'))) AND " +
-            "(:author IS NULL OR LOWER(b.author) LIKE LOWER(CONCAT('%', :author, '%'))) AND" +
-        "(:status IS NULL OR (CASE WHEN :available = 'available' THEN b.availableCopies > 0 ELSE b.availableCopies = 0 END))")
+            "(:author IS NULL OR LOWER(b.author) LIKE LOWER(CONCAT('%', :author, '%'))) AND " +
+            "(:status IS NULL OR (:status = 'available' AND b.availableCopies > 0) OR (:status = 'not_available' AND b.availableCopies = 0))")
     List<Book> findByFilters(@Param("isbn") String isbn,
                              @Param("title") String title,
                              @Param("author") String author,
-                             @Param("status") String available);
+                             @Param("status") String status);
 }
-
-
