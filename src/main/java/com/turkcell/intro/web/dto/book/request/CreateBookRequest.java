@@ -7,32 +7,38 @@ import java.util.Date;
 
 public class CreateBookRequest {
 
-    @NotBlank(message = "Title is required")
+    @NotBlank(message = "Başlık gerekli!")
     private String title;
 
-    @NotBlank(message = "Author is required")
+    @NotBlank(message = "Yazar gerekli!")
     private String author;
 
-    @NotBlank(message = "ISBN is required")
-    @Size(min = 13, max = 13, message = "ISBN length must be 13")
+    @NotBlank(message = "ISBN numarası gerekli!")
+    @Pattern(regexp = "^\\d{13}$", message = "ISBN numarası 13 hane olmalıdır.")
     private String isbn;
 
-    @Min(value = 1400, message = "publishedYear seems invalid")
-    @Max(value = 2100, message = "publishedYear seems invalid")
     private Date publishDate;
 
     @NotNull
     private int categoryId;
 
-    @Positive(message = "totalCopies must be > 0")
+    @Min(value = 0, message = "Toplam kopya 0'a eşit veya büyük olmalıdır. ")
     @NotNull
     private int totalCopies;
 
-    @PositiveOrZero(message = "availableCopies must be >= 0")
+    @Min(value = 0, message = "Uygun kopya 0'a eşit veya büyük olmalıdır.")
     private int availableCopies;
 
     @NotNull
     private Status status = Status.ACTIVE;
+
+    @AssertTrue(message = "Uygun kopya sayısı, toplam kopya sayısından büyük olamaz!")
+    public boolean isAvailableCopiesValid() {
+        if (totalCopies < 0) {
+            return true;
+        }
+        return availableCopies <= totalCopies;
+    }
 
     // getters & setters
     public String getTitle() { return title; }
