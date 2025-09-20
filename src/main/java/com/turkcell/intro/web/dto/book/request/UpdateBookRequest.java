@@ -10,32 +10,40 @@ public class UpdateBookRequest {
     @NotNull
     private int id;
 
-    @NotBlank
+    @NotBlank(message = "Başlık gerekli!")
     private String title;
 
-    @NotBlank
+    @NotBlank(message = "Yazar gerekli!")
     private String author;
 
-    @NotBlank
-    @Size(min = 13, max = 13)
+    @NotBlank(message = "ISBN numarası gerekli!")
+    @Pattern(regexp = "^\\d{13}$", message = "ISBN numarası 13 hane olmalıdır.")
     private String isbn;
 
-    @Min(1400) @Max(2100)
     private Date publishDate;
 
+    @NotNull
     private int categoryId;
 
-    @Positive
+    @Min(value = 0, message = "Toplam kopya 0'a eşit veya büyük olmalıdır. ")
+    @NotNull
     private int totalCopies;
 
-    @PositiveOrZero
+    @Min(value = 0, message = "Uygun kopya 0'a eşit veya büyük olmalıdır.")
     private int availableCopies;
 
     @NotNull
     private Status status;
 
-    // getters & setters
+    @AssertTrue(message = "Uygun kopya sayısı, toplam kopya sayısından büyük olamaz!")
+    public boolean isAvailableCopiesValid() {
+        if (totalCopies < 0) {
+            return true;
+        }
+        return availableCopies <= totalCopies;
+    }
 
+    // getters & setters
 
     public int getId() {
         return id;
