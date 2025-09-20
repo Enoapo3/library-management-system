@@ -9,23 +9,28 @@ public class UpdateMemberRequest {
     @Positive
     private int id;
 
+    @NotBlank
     @Size(min = 2, max = 200)
     private String firstName;
 
+    @NotBlank
     @Size(min = 2, max = 200)
     private String lastName;
 
+    @NotBlank
     @Email(
             regexp = "^[A-Za-z0-9._%+-]{1,20}@[A-Za-z0-9.-]{1,20}\\.[A-Za-z]{2,20}$",
             message = "Geçerli bir e-posta adresi giriniz.")
     private String email;
 
+    @NotBlank
     @Pattern(
             regexp = "^05\\d{9}$",
             message = "Geçerli bir cep telefonu giriniz (örn. 05XXXXXXXXX)"
     )
     private String phone;
 
+    @NotNull
     private Membership membership;
 
     public int getId() {
