@@ -11,6 +11,7 @@ import com.turkcell.intro.web.mapper.LoanMapper;
 import com.turkcell.intro.web.repository.BookRepository;
 import com.turkcell.intro.web.repository.LoanRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
+import com.turkcell.intro.web.rules.MemberBusinessRules;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -24,17 +25,20 @@ public class LoanService {
     private final BookRepository bookRepository;
     private final MemberRepository memberRepository;
     private final LoanMapper loanMapper;
+    private final MemberBusinessRules memberBusinessRules;
 
     public LoanService(
             LoanRepository loanRepository,
             BookRepository bookRepository,
             MemberRepository memberRepository,
-            LoanMapper loanMapper
+            LoanMapper loanMapper,
+            MemberBusinessRules memberBusinessRules
     ) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
         this.memberRepository = memberRepository;
         this.loanMapper = loanMapper;
+        this.memberBusinessRules = memberBusinessRules;
     }
 
     @Transactional
@@ -44,9 +48,7 @@ public class LoanService {
                 .orElseThrow(() -> new BusinessException("Üye bulunamadı."));
 
         // 2. Üye BANNED mı?
-        if (member.getStatus() == Status.BANNED) {
-            throw new BusinessException("Banlı üyeler ödünç alamaz.");
-        }
+        memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
 
         // 3. Ceza kontrolü (isteğe bağlı)
 
@@ -70,11 +72,7 @@ public class LoanService {
         }
 
         // 8. Üyenin açık ödünç sayısı sınırı
-        int maxLoan = (member.getMemberShip() == Membership.GOLD) ? 5 : 3;
-        int openLoanCount = loanRepository.countByMemberIdAndStatus(member.getId(), LoanStatus.OPEN);
-        if (openLoanCount >= maxLoan) {
-            throw new BusinessException("Üye açık ödünç sınırını aştı.");
-        }
+        memberBusinessRules.checkLoanLimit(member);
 
         // 9. Loan oluştur
         Loan loan = new Loan();
