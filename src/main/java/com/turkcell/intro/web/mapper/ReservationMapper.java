@@ -25,6 +25,7 @@ public interface ReservationMapper {
      * Rezervasyon oluşturma isteğini rezervasyon varlığına eşleme
      */
     @Mapping(target = "member", ignore = true)
+    @Mapping(target = "book", ignore = true)
     @Mapping(target = "reservationId", ignore = true)
     @Mapping(target = "active", constant = "true")
     Reservation createReservationRequestToReservation(CreateReservationRequest createReservationRequest);
