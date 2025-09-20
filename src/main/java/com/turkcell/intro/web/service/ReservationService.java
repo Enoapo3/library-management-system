@@ -5,11 +5,14 @@ import com.turkcell.intro.web.dto.reservation.request.UpdateReservationRequest;
 import com.turkcell.intro.web.dto.reservation.response.CreatedReservationResponse;
 import com.turkcell.intro.web.dto.reservation.response.GetAllReservationResponse;
 import com.turkcell.intro.web.dto.reservation.response.GetByIdReservationResponse;
+import com.turkcell.intro.web.entity.Book;
 import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.entity.Reservation;
 import com.turkcell.intro.web.mapper.ReservationMapper;
+import com.turkcell.intro.web.repository.BookRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.repository.ReservationRepository;
+import com.turkcell.intro.web.rules.BookBusinessRules;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import com.turkcell.intro.web.rules.ReservationBusinessRules;
 import jakarta.validation.Valid;
@@ -27,18 +30,24 @@ import java.util.List;
 public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final MemberRepository memberRepository;
+    private final BookRepository bookRepository;
     private final ReservationBusinessRules reservationBusinessRules;
     private final MemberBusinessRules memberBusinessRules;
+    private final BookBusinessRules bookBusinessRules;
     private final ReservationMapper reservationMapper;
 
     public ReservationService(ReservationRepository reservationRepository,
                               MemberRepository memberRepository,
+                              BookRepository bookRepository,
                               ReservationBusinessRules reservationBusinessRules,
-                              MemberBusinessRules memberBusinessRules) {
+                              MemberBusinessRules memberBusinessRules,
+                              BookBusinessRules bookBusinessRules) {
         this.reservationRepository = reservationRepository;
         this.memberRepository = memberRepository;
+        this.bookRepository = bookRepository;
         this.reservationBusinessRules = reservationBusinessRules;
         this.memberBusinessRules = memberBusinessRules;
+        this.bookBusinessRules = bookBusinessRules;
         this.reservationMapper = ReservationMapper.INSTANCE;
     }
 
@@ -50,9 +59,17 @@ public class ReservationService {
         
         // Üye banlı mı
         memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
+        
+        // Kitap mevcut mu?
+        Book book = bookRepository.findById(createReservationRequest.getBookId())
+                .orElseThrow(() -> new NotFoundException("Kitap bulunamadı!"));
+        
+        // Kitap rezerve edilebilir mi?
+        bookBusinessRules.inactiveBookCannotBeReserved(book);
 
         Reservation reservation = reservationMapper.createReservationRequestToReservation(createReservationRequest);
         reservation.setMember(member);
+        reservation.setBook(book);
         reservation = reservationRepository.save(reservation);
 
         return reservationMapper.reservationToCreatedReservationResponse(reservation);
