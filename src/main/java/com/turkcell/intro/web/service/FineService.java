@@ -115,6 +115,14 @@ public class FineService {
     }
     
     /**
+     * Üyeye ait cezaları getirme işlemi
+     */
+    public List<GetAllFineResponse> getFinesByMemberId(int memberId) {
+        List<Fine> fineList = fineRepository.findByMemberId(memberId);
+        return fineMapper.fineListToGetAllFineResponseList(fineList);
+    }
+    
+    /**
      * Ceza ödeme işlemi
      */
     public void payFine(int fineId) {
