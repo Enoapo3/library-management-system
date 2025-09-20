@@ -5,6 +5,7 @@ import com.turkcell.intro.web.dto.reservation.request.UpdateReservationRequest;
 import com.turkcell.intro.web.dto.reservation.response.CreatedReservationResponse;
 import com.turkcell.intro.web.dto.reservation.response.GetAllReservationResponse;
 import com.turkcell.intro.web.dto.reservation.response.GetByIdReservationResponse;
+import com.turkcell.intro.web.enums.ReservationStatus;
 import com.turkcell.intro.web.service.ReservationService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,24 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.CREATED)
     public CreatedReservationResponse add(@Valid @RequestBody CreateReservationRequest request) {
         return reservationService.add(request);
+    }
+
+    /**
+     * Rezervasyon iptal etme işlemi
+     */
+    @PostMapping("/{id}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelReservation(@PathVariable int id) {
+        reservationService.cancelReservation(id);
+    }
+
+    /**
+     * Stok/iade durumunda bir sonraki rezervasyonu yerine getirme
+     */
+    @PostMapping("/fulfill-next")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void fulfillNextReservation(@RequestParam int bookId) {
+        reservationService.fulfillNextReservation(bookId);
     }
 
     /**
