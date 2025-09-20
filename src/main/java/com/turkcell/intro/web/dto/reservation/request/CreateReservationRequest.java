@@ -12,6 +12,9 @@ public class CreateReservationRequest {
 
     @NotNull
     private int memberId;
+    
+    @NotNull
+    private int bookId;
 
     public Date getExpireAt() {
         return expireAt;
@@ -27,5 +30,13 @@ public class CreateReservationRequest {
 
     public void setMemberId(int memberId) {
         this.memberId = memberId;
+    }
+    
+    public int getBookId() {
+        return bookId;
+    }
+    
+    public void setBookId(int bookId) {
+        this.bookId = bookId;
     }
 }
