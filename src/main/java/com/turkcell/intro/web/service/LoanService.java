@@ -2,6 +2,7 @@ package com.turkcell.intro.web.service;
 
 import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.loan.request.CreateLoanRequest;
+import com.turkcell.intro.web.dto.loan.request.ReturnLoanRequest;
 import com.turkcell.intro.web.dto.loan.response.CreatedLoanResponse;
 import com.turkcell.intro.web.entity.*;
 import com.turkcell.intro.web.enums.LoanStatus;
@@ -9,9 +10,11 @@ import com.turkcell.intro.web.enums.Membership;
 import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.mapper.LoanMapper;
 import com.turkcell.intro.web.repository.BookRepository;
+import com.turkcell.intro.web.repository.FineRepository;
 import com.turkcell.intro.web.repository.LoanRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.rules.BookBusinessRules;
+import com.turkcell.intro.web.rules.LoanBusinessRules;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -25,24 +28,30 @@ public class LoanService {
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
     private final MemberRepository memberRepository;
+    private final FineRepository fineRepository;
     private final LoanMapper loanMapper;
     private final MemberBusinessRules memberBusinessRules;
     private final BookBusinessRules bookBusinessRules;
+    private final LoanBusinessRules loanBusinessRules;
 
     public LoanService(
             LoanRepository loanRepository,
             BookRepository bookRepository,
             MemberRepository memberRepository,
+            FineRepository fineRepository,
             LoanMapper loanMapper,
             MemberBusinessRules memberBusinessRules,
-            BookBusinessRules bookBusinessRules
+            BookBusinessRules bookBusinessRules,
+            LoanBusinessRules loanBusinessRules
     ) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
         this.memberRepository = memberRepository;
+        this.fineRepository = fineRepository;
         this.loanMapper = loanMapper;
         this.memberBusinessRules = memberBusinessRules;
         this.bookBusinessRules = bookBusinessRules;
+        this.loanBusinessRules = loanBusinessRules;
     }
 
     @Transactional
@@ -54,7 +63,8 @@ public class LoanService {
         // 2. Üye BANNED mı?
         memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
 
-        // 3. Ceza kontrolü (isteğe bağlı)
+        // 3. Üyenin açık cezası var mı?
+        loanBusinessRules.memberMustNotHaveUnpaidFines(member);
 
         // 4. Kitap mevcut mu?
         Book book = bookRepository.findById(request.getBookId())
@@ -64,14 +74,10 @@ public class LoanService {
         bookBusinessRules.inactiveBookCannotBeLoaned(book);
 
         // 6. Kitap stokta mı?
-        if (book.getAvailableCopies() <= 0) {
-            throw new BusinessException("Stokta yeterli kitap yok.");
-        }
+        loanBusinessRules.bookMustBeAvailable(book);
 
         // 7. Aynı kitap tekrar ödünç alınamaz
-        if (loanRepository.existsByMemberIdAndBookIdAndStatus(member.getId(), book.getId(), LoanStatus.OPEN)) {
-            throw new BusinessException("Bu kitap zaten sizde açık görünüyor.");
-        }
+        loanBusinessRules.memberCannotBorrowSameBookTwice(member, book);
 
         // 8. Üyenin açık ödünç sayısı sınırı
         memberBusinessRules.checkLoanLimit(member);
@@ -98,6 +104,67 @@ public class LoanService {
 
         // 13. DTO'ya dön
         return loanMapper.toCreatedLoanResponse(savedLoan);
+    }
+
+    @Transactional
+    public void returnLoan(ReturnLoanRequest request) {
+        // 1. Loan mevcut mu?
+        Loan loan = loanRepository.findById(request.getLoanId())
+                .orElseThrow(() -> new BusinessException("Ödünç işlemi bulunamadı."));
+
+        // 2. Loan zaten iade edilmiş mi?
+        if (loan.isReturned()) {
+            throw new BusinessException("Bu ödünç işlemi zaten iade edilmiş.");
+        }
+
+        // 3. İade tarihi dueDate'i aşıyorsa gecikme cezası oluştur
+        if (request.getReturnDate().after(loan.getDueDate())) {
+            createLateFee(loan, request.getReturnDate());
+        }
+
+        // 4. Loan'u güncelle
+        loan.setReturnDate(request.getReturnDate());
+        loan.setReturned(true);
+        loan.setStatus(LoanStatus.CLOSED);
+
+        // 5. Kitap stok artır
+        Book book = loan.getBook();
+        book.setAvailableCopies(book.getAvailableCopies() + 1);
+        bookRepository.save(book);
+
+        // 6. Kaydet
+        loanRepository.save(loan);
+    }
+
+    // Yardımcı metod: Gecikme cezası oluştur
+    private void createLateFee(Loan loan, Date returnDate) {
+        // Gecikme gün sayısını hesapla
+        long diffInMillies = Math.abs(returnDate.getTime() - loan.getDueDate().getTime());
+        long diffDays = diffInMillies / (24 * 60 * 60 * 1000); // Milisaniyeyi güne çevir
+        
+        // Günlük 5₺ ceza
+        double fineAmount = diffDays * 5.0;
+        
+        // Ceza oluştur
+        Fine fine = new Fine();
+        fine.setAmount(fineAmount);
+        fine.setPaid(false);
+        fine.setMember(loan.getMember());
+        
+        // Staff ataması (ilk staff'ı al)
+        Staff staff = loan.getMember().getFines().isEmpty() ? null : 
+            loan.getMember().getFines().get(0).getStaff();
+        if (staff == null) {
+            // Eğer staff yoksa repository'den bir tane al
+            staff = fineRepository.findAll().stream()
+                .filter(f -> f.getStaff() != null)
+                .findFirst()
+                .map(Fine::getStaff)
+                .orElse(null);
+        }
+        fine.setStaff(staff);
+        
+        fineRepository.save(fine);
     }
 
     // Yardımcı metod: N gün ekler
