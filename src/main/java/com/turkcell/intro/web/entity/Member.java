@@ -152,7 +152,7 @@ public class Member
     public int getActiveLoansCount() {
         if (loans == null) {
             return 0;
-        }4
+        }
         return (int) loans.stream()
                 .filter(loan -> !loan.isReturned())
                 .count();
