@@ -3,6 +3,7 @@ package com.turkcell.intro.web.entity;
 
 import com.turkcell.intro.web.entity.Book;
 import com.turkcell.intro.web.entity.Member;
+import com.turkcell.intro.web.enums.ReservationStatus;
 import jakarta.persistence.*;
 
 import java.util.Date;
@@ -27,10 +28,11 @@ public class Reservation
     private Date expireAt;
 
     /**
-     * Aktiflik durumu
+     * Durum (ACTIVE, CANCELLED, EXPIRED)
      */
-    @Column(name = "active")
-    private boolean isActive;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private ReservationStatus status;
 
     /**
      * Üye ilişkisi
@@ -62,12 +64,12 @@ public class Reservation
         this.expireAt = expireAt;
     }
 
-    public boolean isActive() {
-        return isActive;
+    public ReservationStatus getStatus() {
+        return status;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
     }
 
     public Member getMember() {
