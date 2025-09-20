@@ -72,6 +72,7 @@ public class FineService {
         Fine fine = fineRepository.findById(updateFineRequest.getId())
                 .orElseThrow(() -> new NotFoundException("Ceza " + updateFineRequest.getId() + " bulunamadı!"));
 
+        boolean wasPaid = fine.isPaid();
         fine.setAmount(updateFineRequest.getAmount());
         fine.setPaid(updateFineRequest.isPaid());
         
@@ -109,5 +110,16 @@ public class FineService {
      */
     public void delete(int id) {
         fineRepository.deleteById(id);
+    }
+    
+    /**
+     * Ceza ödeme işlemi
+     */
+    public void payFine(int fineId) {
+        Fine fine = fineRepository.findById(fineId)
+                .orElseThrow(() -> new NotFoundException("Ceza " + fineId + " bulunamadı!"));
+        
+        fine.setPaid(true);
+        fineRepository.save(fine);
     }
 }
