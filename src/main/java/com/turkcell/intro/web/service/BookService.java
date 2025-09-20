@@ -10,6 +10,7 @@ import com.turkcell.intro.web.mapper.BookMapper;
 import com.turkcell.intro.web.repository.BookRepository;
 import com.turkcell.intro.web.repository.CategoryRepository;
 import com.turkcell.intro.web.rules.BookBusinessRules;
+import com.turkcell.intro.web.rules.ReservationBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.webjars.NotFoundException;
@@ -22,15 +23,18 @@ public class BookService {
     private final BookMapper bookMapper;
     private final BookBusinessRules bookBusinessRules;
     private final CategoryRepository categoryRepository;
+    private final ReservationBusinessRules reservationBusinessRules;
 
     public BookService(BookRepository bookRepository,
                        CategoryRepository categoryRepository,
                        BookBusinessRules bookBusinessRules,
+                       ReservationBusinessRules reservationBusinessRules,
                        BookMapper bookMapper) {
         this.bookRepository = bookRepository;
         this.categoryRepository = categoryRepository;
         this.bookBusinessRules = bookBusinessRules;
-        this.bookMapper = BookMapper.INSTANCE;
+        this.reservationBusinessRules = reservationBusinessRules;
+        this.bookMapper = bookMapper;
     }
 
     public CreatedBookResponse add(@Valid CreateBookRequest createBookRequest) {
@@ -94,15 +98,17 @@ public class BookService {
         book.setTotalCopies(newTotalCopies);
 
         bookRepository.save(book);
+
+        if (newAvailableCopies > 0) {
+            reservationBusinessRules.assignPickupWindowToFirstActiveReservation(book);
+        }
+
+        reservationBusinessRules.checkAndCancelExpiredReservations(book);
     }
 
     public List<GetAllBookResponse> GetAllBooks(String isbn, String title, String author, Status available) {
-
-
         String str = available.name();
         List<Book> books = bookRepository.findByFilters( isbn, title, author, str);
         return bookMapper.getAllBooksResponse(books);
-
     }
-
 }
