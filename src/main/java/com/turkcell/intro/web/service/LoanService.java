@@ -33,6 +33,7 @@ public class LoanService {
     private final MemberBusinessRules memberBusinessRules;
     private final BookBusinessRules bookBusinessRules;
     private final LoanBusinessRules loanBusinessRules;
+    private final BookService bookService;
 
     public LoanService(
             LoanRepository loanRepository,
@@ -42,7 +43,8 @@ public class LoanService {
             LoanMapper loanMapper,
             MemberBusinessRules memberBusinessRules,
             BookBusinessRules bookBusinessRules,
-            LoanBusinessRules loanBusinessRules
+            LoanBusinessRules loanBusinessRules,
+            BookService bookService
     ) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
@@ -52,6 +54,7 @@ public class LoanService {
         this.memberBusinessRules = memberBusinessRules;
         this.bookBusinessRules = bookBusinessRules;
         this.loanBusinessRules = loanBusinessRules;
+        this.bookService = bookService;
     }
 
     @Transactional
@@ -96,8 +99,7 @@ public class LoanService {
         loan.setStatus(LoanStatus.OPEN);
 
         // 11. Kitap stok azalt
-        book.setAvailableCopies(book.getAvailableCopies() - 1);
-        bookRepository.save(book);
+        bookService.updateBookCopies(book.getId(), -1);
 
         // 12. Kaydet
         Loan savedLoan = loanRepository.save(loan);
@@ -128,9 +130,7 @@ public class LoanService {
         loan.setStatus(LoanStatus.CLOSED);
 
         // 5. Kitap stok artır
-        Book book = loan.getBook();
-        book.setAvailableCopies(book.getAvailableCopies() + 1);
-        bookRepository.save(book);
+        bookService.updateBookCopies(loan.getBook().getId(), 1);
 
         // 6. Kaydet
         loanRepository.save(loan);
