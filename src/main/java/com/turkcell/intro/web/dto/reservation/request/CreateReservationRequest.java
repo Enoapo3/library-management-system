@@ -1,5 +1,6 @@
 package com.turkcell.intro.web.dto.reservation.request;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
@@ -11,10 +12,21 @@ public class CreateReservationRequest {
     private Date expireAt;
 
     @NotNull
+    private Date reservationDate;
+
+    @NotNull
     private int memberId;
     
     @NotNull
     private int bookId;
+
+    @AssertTrue(message = "Rezervasyon tarihi, son kullanma tarihinden önce olmalıdır")
+    public boolean isReservationDateBeforeExpireAt() {
+        if (reservationDate == null || expireAt == null) {
+            return true;
+        }
+        return reservationDate.before(expireAt);
+    }
 
     public Date getExpireAt() {
         return expireAt;
@@ -38,5 +50,13 @@ public class CreateReservationRequest {
     
     public void setBookId(int bookId) {
         this.bookId = bookId;
+    }
+    
+    public Date getReservationDate() {
+        return reservationDate;
+    }
+    
+    public void setReservationDate(Date reservationDate) {
+        this.reservationDate = reservationDate;
     }
 }
