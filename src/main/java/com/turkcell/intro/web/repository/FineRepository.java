@@ -18,4 +18,9 @@ public interface FineRepository extends JpaRepository<Fine, Integer> {
      * Ödeme durumuna göre cezaları bulma
      */
     List<Fine> findByPaid(boolean paid);
+    
+    /**
+     * Üye kimliğine ve ödeme durumuna göre cezaları bulma
+     */
+    List<Fine> findByMemberIdAndPaid(int memberId, boolean paid);
 }
