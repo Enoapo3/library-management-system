@@ -1,6 +1,8 @@
 package com.turkcell.intro.web.dto.loan.request;
 
 import com.turkcell.intro.web.enums.Status;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -11,26 +13,26 @@ public class HandleLostOrDamagedBookRequest {
     /**
      * Ödünç işlemi kimliği (boş olamaz)
      */
-    @NotNull
+    @NotNull(message = "Kiralama id gerekli")
     private int loanId;
     
     /**
      * Kitap durumu (LOST veya DAMAGED) (boş olamaz)
      */
-    @NotNull
+    @NotNull(message = "Kitap durukmu gerekli!")
     private Status status;
     
     /**
      * Sabit ceza miktarı (örn: kitap bedeli + işlem ücreti) (boş olamaz, pozitif olmalı)
      */
-    @NotNull
-    @Positive
+    @NotNull(message = "Sabit ceza miktarı gerekli")
+    @DecimalMin(value = "0.01", message = "Sabit ceza miktarı 0'dan küçük olamaz!")
     private double fixedAmount;
     
     /**
      * Ceza açıklaması (boş olamaz)
      */
-    @NotNull
+    @NotBlank(message = "Ceza açıklaması gerekli!")
     private String description;
 
     public int getLoanId() {
