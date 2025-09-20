@@ -16,6 +16,7 @@ import com.turkcell.intro.web.repository.ReservationRepository;
 import com.turkcell.intro.web.rules.BookBusinessRules;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import com.turkcell.intro.web.rules.ReservationBusinessRules;
+import com.turkcell.intro.web.rules.FineBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -35,6 +36,7 @@ public class ReservationService {
     private final ReservationBusinessRules reservationBusinessRules;
     private final MemberBusinessRules memberBusinessRules;
     private final BookBusinessRules bookBusinessRules;
+    private final FineBusinessRules fineBusinessRules;
     private final ReservationMapper reservationMapper;
 
     public ReservationService(ReservationRepository reservationRepository,
@@ -42,13 +44,15 @@ public class ReservationService {
                               BookRepository bookRepository,
                               ReservationBusinessRules reservationBusinessRules,
                               MemberBusinessRules memberBusinessRules,
-                              BookBusinessRules bookBusinessRules) {
+                              BookBusinessRules bookBusinessRules,
+                              FineBusinessRules fineBusinessRules) {
         this.reservationRepository = reservationRepository;
         this.memberRepository = memberRepository;
         this.bookRepository = bookRepository;
         this.reservationBusinessRules = reservationBusinessRules;
         this.memberBusinessRules = memberBusinessRules;
         this.bookBusinessRules = bookBusinessRules;
+        this.fineBusinessRules = fineBusinessRules;
         this.reservationMapper = ReservationMapper.INSTANCE;
     }
 
@@ -60,6 +64,9 @@ public class ReservationService {
         
         // Üye banlı mı
         memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
+        
+        // Üyenin açık cezası var mı?
+        fineBusinessRules.memberMustNotHaveUnpaidFines(member);
         
         // Kitap mevcut mu?
         Book book = bookRepository.findById(createReservationRequest.getBookId())
