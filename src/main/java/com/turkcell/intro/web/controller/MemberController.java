@@ -5,6 +5,8 @@ import com.turkcell.intro.web.dto.member.request.LoginMemberRequest;
 import com.turkcell.intro.web.dto.member.request.UpdateMemberRequest;
 import com.turkcell.intro.web.dto.member.response.LoginedMemberResponse;
 import com.turkcell.intro.web.dto.member.response.MemberResponse;
+import com.turkcell.intro.web.entity.Fine;
+import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.service.MemberService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -38,9 +40,12 @@ public class MemberController {
         return memberService.getById(id);
     }
 
+    //sorgu parametreleri için
     @GetMapping
-    public List<MemberResponse> getAll() {
-        return memberService.getAll();
+    public List<MemberResponse> getAll(
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) String email) {
+        return memberService.getAll(status, email);
     }
 
     @PostMapping("login")
@@ -48,4 +53,20 @@ public class MemberController {
         return memberService.login(request);
     }
 
+    // Yeni endpoint: PATCH /api/members/{id}/status?value=BANNED
+    @PatchMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.OK)
+    public void updateMemberStatus(
+            @PathVariable int id,
+            @RequestParam Status value) {
+        memberService.updateMemberStatus(id, value);
+    }
+
+    // Yeni endpoint: GET /api/members/{id}/fines?isPaid=false
+    @GetMapping("/{id}/fines")
+    public List<Fine> getMemberFines(
+            @PathVariable int id,
+            @RequestParam(required = false) Boolean isPaid) {
+        return memberService.getMemberFines(id, isPaid);
+    }
 }
