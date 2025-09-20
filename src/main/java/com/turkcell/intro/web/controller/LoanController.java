@@ -4,10 +4,14 @@ import com.turkcell.intro.web.dto.loan.request.CreateLoanRequest;
 import com.turkcell.intro.web.dto.loan.request.HandleLostOrDamagedBookRequest;
 import com.turkcell.intro.web.dto.loan.request.ReturnLoanRequest;
 import com.turkcell.intro.web.dto.loan.response.CreatedLoanResponse;
+import com.turkcell.intro.web.dto.loan.response.GetAllLoanResponse;
+import com.turkcell.intro.web.enums.LoanStatus;
 import com.turkcell.intro.web.service.LoanService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController // Bu sınıf bir REST Controller'dır
 @RequestMapping("/api/loans") // Tüm endpoint'ler /api/loans ile başlar
@@ -44,5 +48,14 @@ public class LoanController {
             request.getDescription()
         );
         return ResponseEntity.ok().build();
+    }
+    
+    // Üyeye ait ödünç işlemleri (isteğe bağlı olarak duruma göre filtreleme)
+    @GetMapping("/members/{memberId}")
+    public ResponseEntity<List<GetAllLoanResponse>> getLoansByMemberId(
+            @PathVariable int memberId,
+            @RequestParam(required = false) LoanStatus status) {
+        List<GetAllLoanResponse> loans = loanService.getLoansByMemberId(memberId, status);
+        return ResponseEntity.ok(loans);
     }
 }
