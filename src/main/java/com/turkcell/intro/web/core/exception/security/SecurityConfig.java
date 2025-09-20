@@ -1,4 +1,4 @@
-package com.turkcell.intro.web.config;
+package com.turkcell.intro.web.core.exception.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
