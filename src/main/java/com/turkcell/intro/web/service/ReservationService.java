@@ -57,6 +57,38 @@ public class ReservationService {
     }
 
     /**
+     * Rezervasyon iptal etme işlemi
+     */
+    public void cancelReservation(int reservationId) {
+        // Rezervasyonun aktif olması kuralı
+        reservationBusinessRules.reservationMustBeActive(reservationId);
+        
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new NotFoundException("Rezervasyon " + reservationId + " bulunamadı!"));
+        
+        reservation.setStatus(ReservationStatus.CANCELLED);
+        reservationRepository.save(reservation);
+    }
+    
+    /**
+     * Stok/iade durumunda bir sonraki rezervasyonu yerine getirme
+     */
+    public void fulfillNextReservation(int bookId) {
+        // Kitap mevcut mu?
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new NotFoundException("Kitap bulunamadı!"));
+        
+        // Kitap aktif mi?
+        bookBusinessRules.inactiveBookCannotBeReserved(book);
+        
+        // 2. Kitap stok gelir/ödünç iade olursa ilk ACTIVE rezervasyona 24 saat pickup (expireAt) atanır.
+        reservationBusinessRules.assignPickupWindowToFirstActiveReservation(book);
+        
+        // 4. expireAt geçerse rezervasyon CANCELLED olur, sıradaki rezervasyona geçilir.
+        reservationBusinessRules.checkAndCancelExpiredReservations(book);
+    }
+    
+    /**
      * Rezervasyon ekleme işlemi
      */
     public CreatedReservationResponse add(@Valid CreateReservationRequest createReservationRequest) {
