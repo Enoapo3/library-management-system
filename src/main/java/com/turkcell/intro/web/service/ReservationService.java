@@ -47,6 +47,9 @@ public class ReservationService {
      */
     public CreatedReservationResponse add(@Valid CreateReservationRequest createReservationRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createReservationRequest.getMemberId());
+        
+        // Üye banlı mı
+        memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
 
         Reservation reservation = reservationMapper.createReservationRequestToReservation(createReservationRequest);
         reservation.setMember(member);
@@ -66,6 +69,8 @@ public class ReservationService {
         reservation.setActive(updateReservationRequest.isActive());
         
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateReservationRequest.getMemberId());
+        // Üye banlı mı
+        memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
         reservation.setMember(member);
         
         reservationRepository.save(reservation);
