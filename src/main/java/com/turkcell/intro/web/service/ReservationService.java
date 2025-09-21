@@ -25,7 +25,7 @@ import com.turkcell.intro.web.core.exception.type.BusinessException;
 import java.util.List;
 
 /**
- * Rezervasyon servis katmanı
+ * Service layer for managing {@link Reservation} entities.
  */
 @Service
 @Validated
@@ -57,7 +57,9 @@ public class ReservationService {
     }
 
     /**
-     * Rezervasyon iptal etme işlemi
+     * Cancels an active reservation by its ID.
+     *
+     * @param reservationId the unique identifier of the reservation
      */
     public void cancelReservation(int reservationId) {
         // Rezervasyonun aktif olması kuralı
@@ -69,9 +71,11 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
-    
+
     /**
-     * Stok/iade durumunda bir sonraki rezervasyonu yerine getirme
+     * Fulfills the next active reservation for a book when stock is replenished or a loan is returned.
+     *
+     * @param bookId the unique identifier of the book
      */
     public void fulfillNextReservation(int bookId) {
         // Kitap mevcut mu?
@@ -87,9 +91,12 @@ public class ReservationService {
         // 4. expireAt geçerse rezervasyon CANCELLED olur, sıradaki rezervasyona geçilir.
         reservationBusinessRules.checkAndCancelExpiredReservations(book);
     }
-    
+
     /**
-     * Rezervasyon ekleme işlemi
+     * Creates a new reservation for a book.
+     *
+     * @param createReservationRequest the request containing reservation details
+     * @return a {@link CreatedReservationResponse} with details of the created reservation
      */
     public CreatedReservationResponse add(@Valid CreateReservationRequest createReservationRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createReservationRequest.getMemberId());
@@ -123,7 +130,9 @@ public class ReservationService {
     }
 
     /**
-     * Rezervasyon güncelleme işlemi
+     * Updates an existing reservation.
+     *
+     * @param updateReservationRequest the request containing updated reservation details
      */
     public void update(@Valid UpdateReservationRequest updateReservationRequest) {
         Reservation reservation = reservationRepository.findById(updateReservationRequest.getReservationId())
@@ -141,7 +150,10 @@ public class ReservationService {
     }
 
     /**
-     * Kimliğe göre rezervasyon getirme işlemi
+     * Retrieves a reservation by its ID.
+     *
+     * @param id the unique identifier of the reservation
+     * @return a {@link GetByIdReservationResponse} with details of the found reservation
      */
     public GetByIdReservationResponse getById(int id) {
         Reservation reservation = reservationRepository.findById(id)
@@ -151,7 +163,9 @@ public class ReservationService {
     }
 
     /**
-     * Tüm rezervasyonları getirme işlemi
+     * Retrieves all reservations in the system.
+     *
+     * @return a list of {@link GetAllReservationResponse} objects representing all reservations
      */
     public List<GetAllReservationResponse> getAll() {
         List<Reservation> reservationList = reservationRepository.findAll();
@@ -159,7 +173,9 @@ public class ReservationService {
     }
 
     /**
-     * Rezervasyon silme işlemi
+     * Deletes a reservation by its ID.
+     *
+     * @param id the unique identifier of the reservation to delete
      */
     public void delete(int id) {
         reservationRepository.deleteById(id);

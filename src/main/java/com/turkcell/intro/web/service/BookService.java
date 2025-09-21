@@ -17,6 +17,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Service layer for managing {@link Book} entities.
+ */
 @Service
 public class BookService {
     private final BookRepository bookRepository;
@@ -37,6 +40,12 @@ public class BookService {
         this.bookMapper = bookMapper;
     }
 
+    /**
+     * Adds a new book to the system.
+     *
+     * @param createBookRequest the request containing details of the new book
+     * @return a {@link CreatedBookResponse} with details of the created book
+     */
     public CreatedBookResponse add(@Valid CreateBookRequest createBookRequest) {
         // ISBN benzersizlik kontrolü
         bookBusinessRules.bookIsbnMustBeUnique(createBookRequest.getIsbn());
@@ -50,6 +59,11 @@ public class BookService {
         return bookMapper.bookToCreatedBookResponse(book);
     }
 
+    /**
+     * Updates an existing book with new information.
+     *
+     * @param updateBookRequest the request containing updated book details
+     */
     public void update(@Valid UpdateBookRequest updateBookRequest) {
         Book book = bookRepository.findById(updateBookRequest.getId())
                 .orElseThrow(() -> new BusinessException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
@@ -73,6 +87,12 @@ public class BookService {
         bookRepository.save(book);
     }
 
+    /**
+     * Retrieves a book by its ID.
+     *
+     * @param id the unique identifier of the book
+     * @return a {@link GetByIdBookResponse} containing details of the found book
+     */
     public GetByIdBookResponse getById(@Valid int id) {
         Book book = bookRepository.findById(id).
                 orElseThrow(()-> new BusinessException("Kitap " + id + " bulunamadı!"));
@@ -80,13 +100,29 @@ public class BookService {
         return bookMapper.getByIdBookResponse(book);
     }
 
+    /**
+     * Retrieves all books in the system.
+     *
+     * @return a list of {@link GetAllBookResponse} objects representing all books
+     */
     public List<GetAllBookResponse> getAll() {
         List<Book> books = bookRepository.findAll();
         return bookMapper.getAllBooksResponse(books);
     }
 
+    /**
+     * Deletes a book by its ID.
+     *
+     * @param id the unique identifier of the book to delete
+     */
     public void delete(@Valid int id) {bookRepository.deleteById(id);}
 
+    /**
+     * Updates the total and available copy counts of a book by applying a delta.
+     *
+     * @param id the unique identifier of the book
+     * @param delta the change in the number of copies (can be positive or negative)
+     */
     public void updateBookCopies(int id, int delta) {
         Book book = bookRepository.findById(id).
                 orElseThrow(()-> new BusinessException("Kitap " + id + " bulunamadı!"));
@@ -106,7 +142,15 @@ public class BookService {
         reservationBusinessRules.checkAndCancelExpiredReservations(book);
     }
 
-    // Kitapları filtreleyerek getir
+    /**
+     * Retrieves books filtered by ISBN, title, author, and availability.
+     *
+     * @param isbn the ISBN filter (nullable)
+     * @param title the title filter (nullable)
+     * @param author the author filter (nullable)
+     * @param status whether the book should be available or not (nullable)
+     * @return a list of {@link GetAllBookResponse} objects matching the filters
+     */
     public List<GetAllBookResponse> getAll(String isbn, String title, String author, Status status) {
         List<Book> books = bookRepository.findByFilters(isbn, title, author, status);
         return bookMapper.getAllBooksResponse(books);

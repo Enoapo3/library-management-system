@@ -18,7 +18,7 @@ import com.turkcell.intro.web.core.exception.type.BusinessException;
 import java.util.List;
 
 /**
- * Personel servis katmanı
+ * Service layer for managing {@link Staff} entities.
  */
 @Service
 @Validated
@@ -35,7 +35,10 @@ public class StaffService {
     }
 
     /**
-     * Personel ekleme işlemi
+     * Creates a new staff member.
+     *
+     * @param createStaffRequest the request containing details of the staff to be created
+     * @return a {@link CreatedStaffResponse} with details of the created staff member
      */
     public CreatedStaffResponse add(@Valid CreateStaffRequest createStaffRequest) {
         staffBusinessRules.staffMustNotExistWithSameName(
@@ -49,7 +52,9 @@ public class StaffService {
     }
 
     /**
-     * Personel güncelleme işlemi
+     * Updates an existing staff member.
+     *
+     * @param updateStaffRequest the request containing updated staff details
      */
     public void update(@Valid UpdateStaffRequest updateStaffRequest) {
         Staff staff = staffRepository.findById(updateStaffRequest.getId())
@@ -62,7 +67,10 @@ public class StaffService {
     }
 
     /**
-     * Kimliğe göre personel getirme işlemi
+     * Retrieves a staff member by their ID.
+     *
+     * @param id the unique identifier of the staff member
+     * @return a {@link GetByIdStaffResponse} with details of the found staff member
      */
     public GetByIdStaffResponse getById(int id) {
         Staff staff = staffRepository.findById(id)
@@ -72,7 +80,9 @@ public class StaffService {
     }
 
     /**
-     * Tüm personelleri getirme işlemi
+     * Retrieves all staff members in the system.
+     *
+     * @return a list of {@link GetAllStaffResponse} objects representing all staff members
      */
     public List<GetAllStaffResponse> getAll() {
         List<Staff> staffList = staffRepository.findAll();
@@ -80,7 +90,9 @@ public class StaffService {
     }
 
     /**
-     * Personel silme işlemi
+     * Deletes a staff member by their ID.
+     *
+     * @param id the unique identifier of the staff member to delete
      */
     public void delete(int id) {
         staffRepository.deleteById(id);
