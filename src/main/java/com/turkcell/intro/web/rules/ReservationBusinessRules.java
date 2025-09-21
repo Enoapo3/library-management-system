@@ -37,11 +37,11 @@ public class ReservationBusinessRules {
     }
 
     /**
-     * 1. availableCopies == 0 ise rezervasyon açılabilir.
+     * 1. availableCopies > 0 ise rezervasyon açılabilir.
      */
-    public void bookMustHaveNoAvailableCopies(Book book) {
-        if (book.getAvailableCopies() > 0) {
-            throw new BusinessException("Rezervasyon yalnızca mevcut kopya sayısı 0 olduğunda açılabilir!");
+    public void bookMustHaveAvailableCopies(Book book) {
+        if (book.getAvailableCopies() <= 0) {
+            throw new BusinessException("Rezervasyon yalnızca mevcut kopya sayısı 0'dan büyük olduğunda açılabilir!");
         }
     }
 

@@ -45,7 +45,8 @@ public class ReservationService {
                               ReservationBusinessRules reservationBusinessRules,
                               MemberBusinessRules memberBusinessRules,
                               BookBusinessRules bookBusinessRules,
-                              FineBusinessRules fineBusinessRules) {
+                              FineBusinessRules fineBusinessRules,
+                              ReservationMapper reservationMapper) {
         this.reservationRepository = reservationRepository;
         this.memberRepository = memberRepository;
         this.bookRepository = bookRepository;
@@ -53,7 +54,7 @@ public class ReservationService {
         this.memberBusinessRules = memberBusinessRules;
         this.bookBusinessRules = bookBusinessRules;
         this.fineBusinessRules = fineBusinessRules;
-        this.reservationMapper = ReservationMapper.INSTANCE;
+        this.reservationMapper = reservationMapper;
     }
 
     /**
@@ -62,14 +63,14 @@ public class ReservationService {
     public void cancelReservation(int reservationId) {
         // Rezervasyonun aktif olması kuralı
         reservationBusinessRules.reservationMustBeActive(reservationId);
-        
+
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new BusinessException("Rezervasyon " + reservationId + " bulunamadı!"));
-        
+
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
     }
-    
+
     /**
      * Stok/iade durumunda bir sonraki rezervasyonu yerine getirme
      */
@@ -77,39 +78,39 @@ public class ReservationService {
         // Kitap mevcut mu?
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new BusinessException("Kitap bulunamadı!"));
-        
+
         // Kitap aktif mi?
         bookBusinessRules.inactiveBookCannotBeReserved(book);
-        
+
         // 2. Kitap stok gelir/ödünç iade olursa ilk ACTIVE rezervasyona 24 saat pickup (expireAt) atanır.
         reservationBusinessRules.assignPickupWindowToFirstActiveReservation(book);
-        
+
         // 4. expireAt geçerse rezervasyon CANCELLED olur, sıradaki rezervasyona geçilir.
         reservationBusinessRules.checkAndCancelExpiredReservations(book);
     }
-    
+
     /**
      * Rezervasyon ekleme işlemi
      */
     public CreatedReservationResponse add(@Valid CreateReservationRequest createReservationRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createReservationRequest.getMemberId());
-        
+
         // Üye banlı mı
         memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
-        
+
         // Üyenin açık cezası var mı?
         fineBusinessRules.memberMustNotHaveUnpaidFines(member);
-        
+
         // Kitap mevcut mu?
         Book book = bookRepository.findById(createReservationRequest.getBookId())
                 .orElseThrow(() -> new BusinessException("Kitap bulunamadı!"));
-        
+
         // Kitap rezerve edilebilir mi?
         bookBusinessRules.inactiveBookCannotBeReserved(book);
-        
-        // availableCopies == 0 ise rezervasyon açılabilir
-        reservationBusinessRules.bookMustHaveNoAvailableCopies(book);
-        
+
+        // availableCopies > 0 ise rezervasyon açılabilir
+        reservationBusinessRules.bookMustHaveAvailableCopies(book);
+
         // Üyenin aynı kitap için aktif rezervasyonu birden fazla olamaz
         reservationBusinessRules.memberCannotHaveMultipleActiveReservationsForMemberBook(member, book);
 
@@ -131,12 +132,12 @@ public class ReservationService {
 
         reservation.setExpireAt(updateReservationRequest.getExpireAt());
         reservation.setStatus(updateReservationRequest.getStatus());
-        
+
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateReservationRequest.getMemberId());
         // Üye banlı mı
         memberBusinessRules.bannedMemberCannotBorrowOrReserve(member);
         reservation.setMember(member);
-        
+
         reservationRepository.save(reservation);
     }
 
@@ -154,8 +155,33 @@ public class ReservationService {
      * Tüm rezervasyonları getirme işlemi
      */
     public List<GetAllReservationResponse> getAll() {
-        List<Reservation> reservationList = reservationRepository.findAll();
-        return reservationMapper.reservationListToGetAllReservationResponseList(reservationList);
+        List<Reservation> reservationList = reservationRepository.findAllWithMember();
+
+        // Debug: Check if members are loaded
+        for (Reservation reservation : reservationList) {
+            System.out.println("Reservation ID: " + reservation.getReservationId());
+            if (reservation.getMember() != null) {
+                System.out.println("Member loaded: " + reservation.getMember().getFirstName() + " " + reservation.getMember().getLastName());
+            } else {
+                System.out.println("Member is null for reservation ID: " + reservation.getReservationId());
+            }
+
+            if (reservation.getBook() != null) {
+                System.out.println("Book loaded: " + reservation.getBook().getTitle());
+            } else {
+                System.out.println("Book is null for reservation ID: " + reservation.getReservationId());
+            }
+        }
+
+        List<GetAllReservationResponse> responseList = reservationMapper.reservationListToGetAllReservationResponseList(reservationList);
+
+        // Debug: Check the mapped responses
+        for (GetAllReservationResponse response : responseList) {
+            System.out.println("Mapped reservation ID: " + response.getReservationId());
+            System.out.println("Mapped memberName: " + response.getMemberName());
+        }
+
+        return responseList;
     }
 
     /**

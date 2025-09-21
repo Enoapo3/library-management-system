@@ -26,21 +26,21 @@ public class BookService {
     private final ReservationBusinessRules reservationBusinessRules;
 
     public BookService(BookRepository bookRepository,
-                       CategoryRepository categoryRepository,
+                       BookMapper bookMapper,
                        BookBusinessRules bookBusinessRules,
-                       ReservationBusinessRules reservationBusinessRules,
-                       BookMapper bookMapper) {
+                       CategoryRepository categoryRepository,
+                       ReservationBusinessRules reservationBusinessRules) {
         this.bookRepository = bookRepository;
-        this.categoryRepository = categoryRepository;
-        this.bookBusinessRules = bookBusinessRules;
-        this.reservationBusinessRules = reservationBusinessRules;
         this.bookMapper = bookMapper;
+        this.bookBusinessRules = bookBusinessRules;
+        this.categoryRepository = categoryRepository;
+        this.reservationBusinessRules = reservationBusinessRules;
     }
 
     public CreatedBookResponse add(@Valid CreateBookRequest createBookRequest) {
         // ISBN benzersizlik kontrolü
         bookBusinessRules.bookIsbnMustBeUnique(createBookRequest.getIsbn());
-        
+
         // Kopya sayıları kontrolü
         bookBusinessRules.checkBookCopies(createBookRequest.getTotalCopies(), createBookRequest.getAvailableCopies());
 
@@ -53,15 +53,15 @@ public class BookService {
     public void update(@Valid UpdateBookRequest updateBookRequest) {
         Book book = bookRepository.findById(updateBookRequest.getId())
                 .orElseThrow(() -> new BusinessException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
-        
+
         // ISBN benzersizlik kontrolü (kendi ID'si hariç)
         if (!book.getIsbn().equals(updateBookRequest.getIsbn())) {
             bookBusinessRules.bookIsbnMustBeUnique(updateBookRequest.getIsbn(), updateBookRequest.getId());
         }
-        
+
         // Kopya sayıları kontrolü
         bookBusinessRules.checkBookCopies(updateBookRequest.getTotalCopies(), updateBookRequest.getAvailableCopies());
-        
+
         book.setIsbn(updateBookRequest.getIsbn());
         book.setTitle(updateBookRequest.getTitle());
         book.setAuthor(updateBookRequest.getAuthor());
@@ -111,4 +111,5 @@ public class BookService {
         List<Book> books = bookRepository.findByFilters(isbn, title, author, status);
         return bookMapper.getAllBooksResponse(books);
     }
+
 }

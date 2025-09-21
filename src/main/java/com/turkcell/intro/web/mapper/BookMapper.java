@@ -8,15 +8,13 @@ import com.turkcell.intro.web.dto.book.response.GetByIdBookResponse;
 import com.turkcell.intro.web.entity.Book;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 @Mapper(componentModel = "spring")
 public interface BookMapper {
-
-    BookMapper INSTANCE = Mappers.getMapper(BookMapper.class);
 
     @Mapping(target="category.id", source="categoryId")
     Book createBookRequestToBook (CreateBookRequest createBookRequest);

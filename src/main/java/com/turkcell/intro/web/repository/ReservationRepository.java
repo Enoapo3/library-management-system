@@ -35,4 +35,16 @@ public interface ReservationRepository extends JpaRepository<Reservation, Intege
      */
     @Query("SELECT r FROM Reservation r WHERE r.book.id = :bookId AND r.member.id = :memberId AND r.status = 'ACTIVE'")
     List<Reservation> findActiveReservationsByBookIdAndMemberId(int bookId, int memberId);
+
+    /**
+     * Tüm rezervasyonları üye bilgileriyle birlikte getirme
+     */
+    @Query("SELECT r FROM Reservation r JOIN FETCH r.member")
+    List<Reservation> findAllWithMember();
+
+    /**
+     * Tüm rezervasyonları üye ve kitap bilgileriyle birlikte getirme
+     */
+    @Query("SELECT r FROM Reservation r JOIN FETCH r.member JOIN FETCH r.book")
+    List<Reservation> findAllWithMemberAndBook();
 }

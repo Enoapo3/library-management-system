@@ -8,20 +8,17 @@ import com.turkcell.intro.web.entity.Reservation;
 import com.turkcell.intro.web.enums.ReservationStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
+import org.mapstruct.Named;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 /**
  * Rezervasyon nesne eşleme katmanı
  */
+@Component
 @Mapper(componentModel = "spring")
 public interface ReservationMapper {
-    /**
-     * Tek örnek
-     */
-    ReservationMapper INSTANCE = Mappers.getMapper(ReservationMapper.class);
-
     /**
      * Rezervasyon oluşturma isteğini rezervasyon varlığına eşleme
      */
@@ -34,18 +31,23 @@ public interface ReservationMapper {
     /**
      * Rezervasyon varlığını oluşturulan rezervasyon yanıtına eşleme
      */
-    @Mapping(target = "memberName", expression = "java(reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName())")
+    @Mapping(target = "memberName", expression = "java(reservation.getMember() != null ? reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName() : \"\")")
     CreatedReservationResponse reservationToCreatedReservationResponse(Reservation reservation);
-    
+
     /**
      * Rezervasyon varlığını kimliğe göre rezervasyon yanıtına eşleme
      */
-    @Mapping(target = "memberName", expression = "java(reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName())")
+    @Mapping(target = "memberName", expression = "java(reservation.getMember() != null ? reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName() : \"\")")
     GetByIdReservationResponse reservationToGetByIdReservationResponse(Reservation reservation);
-    
+
+    /**
+     * Rezervasyon varlığını tüm rezervasyonlar yanıtına eşleme
+     */
+    @Mapping(target = "memberName", expression = "java(reservation.getMember() != null ? reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName() : \"\")")
+    GetAllReservationResponse reservationToGetAllReservationResponse(Reservation reservation);
+
     /**
      * Rezervasyon listesini tüm rezervasyonlar yanıt listesine eşleme
      */
-    @Mapping(target = "memberName", expression = "java(reservation.getMember().getFirstName() + \" \" + reservation.getMember().getLastName())")
     List<GetAllReservationResponse> reservationListToGetAllReservationResponseList(List<Reservation> reservationList);
 }
