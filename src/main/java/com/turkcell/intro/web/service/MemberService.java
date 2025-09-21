@@ -20,6 +20,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Service layer for managing {@link Member} entities.
+ */
 @Service
 public class MemberService {
     private final MemberRepository memberRepository;
@@ -36,6 +39,12 @@ public class MemberService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Adds a new member to the system.
+     *
+     * @param createMemberRequest the request containing member details
+     * @return a {@link MemberResponse} representing the newly created member
+     */
     public MemberResponse add(@Valid CreateMemberRequest createMemberRequest) {
         // email benzersiz mi
         memberBusinessRules.emailShouldBeUnique(createMemberRequest.getEmail());
@@ -46,6 +55,12 @@ public class MemberService {
         return memberMapper.memberToMemberResponse(member);
     }
 
+    /**
+     * Updates an existing member.
+     *
+     * @param updateMemberRequest the request containing updated member details
+     * @return a {@link MemberResponse} representing the updated member
+     */
     public MemberResponse update(@Valid UpdateMemberRequest updateMemberRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateMemberRequest.getId());
         memberBusinessRules.setAttributesIfExist(member, updateMemberRequest);
@@ -53,12 +68,24 @@ public class MemberService {
         return memberMapper.memberToMemberResponse(member);
     }
 
+    /**
+     * Retrieves a member by their ID.
+     *
+     * @param id the unique identifier of the member
+     * @return a {@link MemberResponse} representing the found member
+     */
     public MemberResponse getById(int id) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(id);
         return memberMapper.memberToMemberResponse(member);
     }
 
-    // sorgu parametreleri için
+    /**
+     * Retrieves all members filtered by status and/or email.
+     *
+     * @param status the status filter (nullable)
+     * @param email a part or full email address filter (nullable)
+     * @return a list of {@link MemberResponse} objects
+     */
     public List<MemberResponse> getAll(Status status, String email) {
         List<Member> members;
         
@@ -75,6 +102,12 @@ public class MemberService {
         return memberMapper.memberListToMemberResponseList(members);
     }
 
+    /**
+     * Registers a new member.
+     *
+     * @param request the request containing registration details
+     * @return a {@link RegisteredMemberResponse} containing the registered member's details
+     */
     public RegisteredMemberResponse register(CreateMemberRequest request){
         // email benzersiz mi
         memberBusinessRules.emailShouldBeUnique(request.getEmail());
@@ -88,6 +121,12 @@ public class MemberService {
         return response;
     }
 
+    /**
+     * Authenticates a member with email and password.
+     *
+     * @param request the login request containing email and password
+     * @return a {@link LoginedMemberResponse} containing authentication details
+     */
     public LoginedMemberResponse login(LoginMemberRequest request){
         Member member = memberRepository.findByEmail(request.getEmail()).orElseThrow(() -> new BusinessException("Wrong email or password."));
         if (!passwordEncoder.matches(request.getPassword(), member.getPassword() ))
@@ -98,15 +137,26 @@ public class MemberService {
         return response;
 
     }
-    
-    // Yeni metot: üye durumunu güncelle
+
+    /**
+     * Updates the status of a member.
+     *
+     * @param id the unique identifier of the member
+     * @param status the new status to set
+     */
     public void updateMemberStatus(int id, Status status) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(id);
         member.setStatus(status);
         memberRepository.save(member);
     }
-    
-    // Yeni metot: üyenin cezalarını ödeme durumuna göre getir
+
+    /**
+     * Retrieves fines of a member filtered by payment status.
+     *
+     * @param id the unique identifier of the member
+     * @param isPaid the payment status filter (nullable)
+     * @return a list of {@link Fine} objects belonging to the member
+     */
     public List<Fine> getMemberFines(int id, Boolean isPaid) {
         memberBusinessRules.memberShouldExistWithGivenId(id);
         

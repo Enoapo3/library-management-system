@@ -23,7 +23,7 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 /**
- * Ceza servis katmanı
+ * Service layer for managing {@link Fine} entities.
  */
 @Service
 @Validated
@@ -52,7 +52,10 @@ public class FineService {
     }
 
     /**
-     * Ceza ekleme işlemi
+     * Creates a new fine for a member.
+     *
+     * @param createFineRequest the request containing fine details
+     * @return a {@link CreatedFineResponse} with details of the created fine
      */
     public CreatedFineResponse add(@Valid CreateFineRequest createFineRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createFineRequest.getMemberId());
@@ -69,7 +72,9 @@ public class FineService {
     }
 
     /**
-     * Ceza güncelleme işlemi
+     * Updates an existing fine.
+     *
+     * @param updateFineRequest the request containing updated fine details
      */
     public void update(@Valid UpdateFineRequest updateFineRequest) {
         Fine fine = fineRepository.findById(updateFineRequest.getId())
@@ -90,7 +95,10 @@ public class FineService {
     }
 
     /**
-     * Kimliğe göre ceza getirme işlemi
+     * Retrieves a fine by its ID.
+     *
+     * @param id the unique identifier of the fine
+     * @return a {@link GetByIdFineResponse} containing details of the found fine
      */
     public GetByIdFineResponse getById(int id) {
         Fine fine = fineRepository.findById(id)
@@ -100,7 +108,9 @@ public class FineService {
     }
 
     /**
-     * Tüm cezaları getirme işlemi
+     * Retrieves all fines in the system.
+     *
+     * @return a list of {@link GetAllFineResponse} objects representing all fines
      */
     public List<GetAllFineResponse> getAll() {
         List<Fine> fineList = fineRepository.findAll();
@@ -108,22 +118,29 @@ public class FineService {
     }
 
     /**
-     * Ceza silme işlemi
+     * Deletes a fine by its ID.
+     *
+     * @param id the unique identifier of the fine to delete
      */
     public void delete(int id) {
         fineRepository.deleteById(id);
     }
-    
+
     /**
-     * Üyeye ait cezaları getirme işlemi
+     * Retrieves all fines belonging to a specific member.
+     *
+     * @param memberId the unique identifier of the member
+     * @return a list of {@link GetAllFineResponse} objects for the given member
      */
     public List<GetAllFineResponse> getFinesByMemberId(int memberId) {
         List<Fine> fineList = fineRepository.findByMemberId(memberId);
         return fineMapper.fineListToGetAllFineResponseList(fineList);
     }
-    
+
     /**
-     * Ceza ödeme işlemi
+     * Marks a fine as paid.
+     *
+     * @param fineId the unique identifier of the fine
      */
     public void payFine(int fineId) {
         Fine fine = fineRepository.findById(fineId)
@@ -132,14 +149,14 @@ public class FineService {
         fine.setPaid(true);
         fineRepository.save(fine);
     }
-    
+
     /**
-     * Sabit ceza miktarı ile ceza oluşturma (LOST/DAMAGE durumları için)
-     * 
-     * @param memberId Üye kimliği
-     * @param fixedAmount Sabit ceza miktarı (örn: kitap bedeli + işlem ücreti)
-     * @param description Ceza açıklaması
-     * @return Oluşturulan ceza bilgileri
+     * Creates a fine with a fixed amount (e.g., for lost or damaged books).
+     *
+     * @param memberId the unique identifier of the member
+     * @param fixedAmount the fixed fine amount (must be positive)
+     * @param description an optional description of the fine (e.g., reason)
+     * @return a {@link CreatedFineResponse} with details of the created fine
      */
     public CreatedFineResponse createFixedFine(int memberId, double fixedAmount, String description) {
         // Üye kontrolü
@@ -165,12 +182,12 @@ public class FineService {
 
         return fineMapper.fineToCreatedFineResponse(fine);
     }
-    
+
     /**
-     * Üyenin ödenmemiş cezası olup olmadığını kontrol eder
-     * 
-     * @param memberId Üye kimliği
-     * @return true eğer ödenmemiş ceza varsa, aksi halde false
+     * Checks whether a member has unpaid fines.
+     *
+     * @param memberId the unique identifier of the member
+     * @return {@code true} if the member has unpaid fines, otherwise {@code false}
      */
     public boolean hasUnpaidFines(int memberId) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(memberId);

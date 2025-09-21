@@ -25,6 +25,9 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Service layer for managing {@link Loan} entities.
+ */
 @Service
 public class LoanService {
 
@@ -63,6 +66,12 @@ public class LoanService {
         this.fineService = fineService;
     }
 
+    /**
+     * Creates a new loan (borrowing transaction) for a member.
+     *
+     * @param request the request containing loan details (member and book IDs, loan date)
+     * @return a {@link CreatedLoanResponse} with details of the created loan
+     */
     @Transactional
     public CreatedLoanResponse createLoan(CreateLoanRequest request) {
         // 1. Üye mevcut mu?
@@ -114,6 +123,11 @@ public class LoanService {
         return loanMapper.toCreatedLoanResponse(savedLoan);
     }
 
+    /**
+     * Returns a borrowed book and closes the loan.
+     *
+     * @param request the request containing loan ID and return date
+     */
     @Transactional
     public void returnLoan(ReturnLoanRequest request) {
         // 1. Loan mevcut mu?
@@ -142,7 +156,7 @@ public class LoanService {
         loanRepository.save(loan);
     }
 
-    // Yardımcı metod: Gecikme cezası oluştur
+    // Helper method: creates a late fee if a book is returned after its due date.
     private void createLateFee(Loan loan, Date returnDate) {
         // Gecikme gün sayısını hesapla
         long diffInMillies = Math.abs(returnDate.getTime() - loan.getDueDate().getTime());
@@ -173,21 +187,21 @@ public class LoanService {
         fineRepository.save(fine);
     }
 
-    // Yardımcı metod: N gün ekler
+    // Helper method: adds a number of days to a given date.
     private Date addDays(Date date, int days) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         calendar.add(Calendar.DAY_OF_YEAR, days);
         return calendar.getTime();
     }
-    
+
     /**
-     * Kitap LOST veya DAMAGED durumunda sabit ceza oluşturur
-     * 
-     * @param loanId Kitap ödünç işlemi kimliği
-     * @param status Kitap durumu (LOST veya DAMAGED)
-     * @param fixedAmount Sabit ceza miktarı (örn: kitap bedeli + işlem ücreti)
-     * @param description Ceza açıklaması
+     * Creates a fixed fine when a book is marked as LOST or DAMAGED.
+     *
+     * @param loanId the unique identifier of the loan
+     * @param status the new status of the book (must be LOST or DAMAGED)
+     * @param fixedAmount the fixed fine amount (e.g., replacement cost + processing fee)
+     * @param description a description of the fine (reason, details)
      */
     @Transactional
     public void handleLostOrDamagedBook(int loanId, Status status, double fixedAmount, String description) {
@@ -219,7 +233,7 @@ public class LoanService {
         fineService.createFixedFine(loan.getMember().getId(), fixedAmount, description);
     }
     
-    // Üyeye ait ödünç işlemleri (isteğe bağlı olarak duruma göre filtreleme)
+    // Retrieves all loans of a specific member, optionally filtered by loan status.
     public List<GetAllLoanResponse> getLoansByMemberId(int memberId, LoanStatus status) {
         List<Loan> loans;
         
