@@ -1,5 +1,6 @@
 package com.turkcell.intro.web.service;
 
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.fine.request.CreateFineRequest;
 import com.turkcell.intro.web.dto.fine.request.UpdateFineRequest;
 import com.turkcell.intro.web.dto.fine.response.CreatedFineResponse;
@@ -18,7 +19,6 @@ import com.turkcell.intro.web.rules.StaffBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.webjars.NotFoundException;
 
 import java.util.List;
 
@@ -58,7 +58,7 @@ public class FineService {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(createFineRequest.getMemberId());
         
         Staff staff = staffRepository.findAll().stream().findFirst()
-                .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Personel bulunamadı!"));
 
         Fine fine = fineMapper.createFineRequestToFine(createFineRequest);
         fine.setMember(member);
@@ -73,7 +73,7 @@ public class FineService {
      */
     public void update(@Valid UpdateFineRequest updateFineRequest) {
         Fine fine = fineRepository.findById(updateFineRequest.getId())
-                .orElseThrow(() -> new NotFoundException("Ceza " + updateFineRequest.getId() + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Ceza " + updateFineRequest.getId() + " bulunamadı!"));
 
         boolean wasPaid = fine.isPaid();
         fine.setAmount(updateFineRequest.getAmount());
@@ -83,7 +83,7 @@ public class FineService {
         fine.setMember(member);
         
         Staff staff = staffRepository.findAll().stream().findFirst()
-                .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Personel bulunamadı!"));
         fine.setStaff(staff);
         
         fineRepository.save(fine);
@@ -94,7 +94,7 @@ public class FineService {
      */
     public GetByIdFineResponse getById(int id) {
         Fine fine = fineRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Ceza " + id + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Ceza " + id + " bulunamadı!"));
 
         return fineMapper.fineToGetByIdFineResponse(fine);
     }
@@ -127,7 +127,7 @@ public class FineService {
      */
     public void payFine(int fineId) {
         Fine fine = fineRepository.findById(fineId)
-                .orElseThrow(() -> new NotFoundException("Ceza " + fineId + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Ceza " + fineId + " bulunamadı!"));
         
         fine.setPaid(true);
         fineRepository.save(fine);
@@ -150,7 +150,7 @@ public class FineService {
         
         // Personel bulma (ilk personeli al)
         Staff staff = staffRepository.findAll().stream().findFirst()
-                .orElseThrow(() -> new NotFoundException("Personel bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Personel bulunamadı!"));
 
         // Ceza oluşturma
         Fine fine = new Fine();

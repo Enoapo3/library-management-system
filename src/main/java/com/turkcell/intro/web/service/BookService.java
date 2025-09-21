@@ -1,4 +1,5 @@
 package com.turkcell.intro.web.service;
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.book.request.CreateBookRequest;
 import com.turkcell.intro.web.dto.book.request.UpdateBookRequest;
 import com.turkcell.intro.web.dto.book.response.CreatedBookResponse;
@@ -13,7 +14,6 @@ import com.turkcell.intro.web.rules.BookBusinessRules;
 import com.turkcell.intro.web.rules.ReservationBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
-import org.webjars.NotFoundException;
 
 import java.util.List;
 
@@ -52,7 +52,7 @@ public class BookService {
 
     public void update(@Valid UpdateBookRequest updateBookRequest) {
         Book book = bookRepository.findById(updateBookRequest.getId())
-                .orElseThrow(() -> new NotFoundException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Kitap " + updateBookRequest.getId() + " bulunamadı!"));
         
         // ISBN benzersizlik kontrolü (kendi ID'si hariç)
         if (!book.getIsbn().equals(updateBookRequest.getIsbn())) {
@@ -75,7 +75,7 @@ public class BookService {
 
     public GetByIdBookResponse getById(@Valid int id) {
         Book book = bookRepository.findById(id).
-                orElseThrow(()-> new NotFoundException("Kitap " + id + " bulunamadı!"));
+                orElseThrow(()-> new BusinessException("Kitap " + id + " bulunamadı!"));
 
         return bookMapper.getByIdBookResponse(book);
     }
@@ -89,7 +89,7 @@ public class BookService {
 
     public void updateBookCopies(int id, int delta) {
         Book book = bookRepository.findById(id).
-                orElseThrow(()-> new NotFoundException("Kitap " + id + " bulunamadı!"));
+                orElseThrow(()-> new BusinessException("Kitap " + id + " bulunamadı!"));
 
         int newTotalCopies = book.getTotalCopies() + delta;
         int newAvailableCopies = book.getAvailableCopies() + delta;

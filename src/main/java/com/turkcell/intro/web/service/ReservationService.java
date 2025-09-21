@@ -20,7 +20,7 @@ import com.turkcell.intro.web.rules.FineBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.webjars.NotFoundException;
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 
 import java.util.List;
 
@@ -64,7 +64,7 @@ public class ReservationService {
         reservationBusinessRules.reservationMustBeActive(reservationId);
         
         Reservation reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new NotFoundException("Rezervasyon " + reservationId + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Rezervasyon " + reservationId + " bulunamadı!"));
         
         reservation.setStatus(ReservationStatus.CANCELLED);
         reservationRepository.save(reservation);
@@ -76,7 +76,7 @@ public class ReservationService {
     public void fulfillNextReservation(int bookId) {
         // Kitap mevcut mu?
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new NotFoundException("Kitap bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Kitap bulunamadı!"));
         
         // Kitap aktif mi?
         bookBusinessRules.inactiveBookCannotBeReserved(book);
@@ -102,7 +102,7 @@ public class ReservationService {
         
         // Kitap mevcut mu?
         Book book = bookRepository.findById(createReservationRequest.getBookId())
-                .orElseThrow(() -> new NotFoundException("Kitap bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Kitap bulunamadı!"));
         
         // Kitap rezerve edilebilir mi?
         bookBusinessRules.inactiveBookCannotBeReserved(book);
@@ -127,7 +127,7 @@ public class ReservationService {
      */
     public void update(@Valid UpdateReservationRequest updateReservationRequest) {
         Reservation reservation = reservationRepository.findById(updateReservationRequest.getReservationId())
-                .orElseThrow(() -> new NotFoundException("Rezervasyon " + updateReservationRequest.getReservationId() + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Rezervasyon " + updateReservationRequest.getReservationId() + " bulunamadı!"));
 
         reservation.setExpireAt(updateReservationRequest.getExpireAt());
         reservation.setStatus(updateReservationRequest.getStatus());
@@ -145,7 +145,7 @@ public class ReservationService {
      */
     public GetByIdReservationResponse getById(int id) {
         Reservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Rezervasyon " + id + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Rezervasyon " + id + " bulunamadı!"));
 
         return reservationMapper.reservationToGetByIdReservationResponse(reservation);
     }

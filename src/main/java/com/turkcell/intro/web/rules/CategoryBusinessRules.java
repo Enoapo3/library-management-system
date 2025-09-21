@@ -1,9 +1,9 @@
 package com.turkcell.intro.web.rules;
 
+import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.entity.Category;
 import com.turkcell.intro.web.repository.CategoryRepository;
 import org.springframework.stereotype.Component;
-import org.webjars.NotFoundException;
 
 @Component
 public class CategoryBusinessRules {
@@ -15,6 +15,6 @@ public class CategoryBusinessRules {
 
     public Category categoryShouldExistWithGivenId(int id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Category not found!"));
+                .orElseThrow(() -> new BusinessException("Category not found!"));
     }
 }

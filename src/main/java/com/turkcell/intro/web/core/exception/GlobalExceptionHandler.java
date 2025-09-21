@@ -10,7 +10,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.webjars.NotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,12 +24,15 @@ public class GlobalExceptionHandler
         return new ExceptionDetails(businessException.getMessage());
     }
 
-    @ExceptionHandler({NotFoundException.class})
+    /*
+
+    @ExceptionHandler({BusinessException.class})
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ExceptionDetails handleNotFoundException(NotFoundException notFoundException)
+    public ExceptionDetails handleNotFoundException(BusinessException notFoundException)
     {
         return new ExceptionDetails(notFoundException.getMessage());
     }
+    */
 
     @ExceptionHandler({MethodArgumentNotValidException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)

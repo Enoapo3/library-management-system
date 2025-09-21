@@ -9,7 +9,6 @@ import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.repository.LoanRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
 import org.springframework.stereotype.Component;
-import org.webjars.NotFoundException;
 
 @Component
 public class MemberBusinessRules {
@@ -23,7 +22,7 @@ public class MemberBusinessRules {
 
     public Member memberShouldExistWithGivenId(int id) {
         return memberRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Member not found!"));
+                .orElseThrow(() -> new BusinessException("Member not found!"));
     }
 
     public void setAttributesIfExist(Member member, UpdateMemberRequest updateMemberRequest) {

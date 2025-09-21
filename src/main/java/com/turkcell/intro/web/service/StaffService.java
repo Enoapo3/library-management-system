@@ -12,7 +12,8 @@ import com.turkcell.intro.web.rules.StaffBusinessRules;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.webjars.NotFoundException;
+import com.turkcell.intro.web.core.exception.type.BusinessException;
+
 
 import java.util.List;
 
@@ -52,7 +53,7 @@ public class StaffService {
      */
     public void update(@Valid UpdateStaffRequest updateStaffRequest) {
         Staff staff = staffRepository.findById(updateStaffRequest.getId())
-                .orElseThrow(() -> new NotFoundException("Personel " + updateStaffRequest.getId() + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Personel " + updateStaffRequest.getId() + " bulunamadı!"));
 
         staff.setFirstName(updateStaffRequest.getFirstName());
         staff.setLastName(updateStaffRequest.getLastName());
@@ -65,7 +66,7 @@ public class StaffService {
      */
     public GetByIdStaffResponse getById(int id) {
         Staff staff = staffRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Personel " + id + " bulunamadı!"));
+                .orElseThrow(() -> new BusinessException("Personel " + id + " bulunamadı!"));
 
         return staffMapper.staffToGetByIdStaffResponse(staff);
     }
