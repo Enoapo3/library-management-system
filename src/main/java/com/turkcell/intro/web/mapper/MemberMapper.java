@@ -10,6 +10,7 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface MemberMapper {
+
     MemberMapper INSTANCE = Mappers.getMapper(MemberMapper.class);
 
     Member createMemberRequestToMember(CreateMemberRequest createMemberRequest);

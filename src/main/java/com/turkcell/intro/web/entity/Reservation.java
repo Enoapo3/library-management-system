@@ -1,8 +1,5 @@
 package com.turkcell.intro.web.entity;
 
-
-import com.turkcell.intro.web.entity.Book;
-import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.enums.ReservationStatus;
 import jakarta.persistence.*;
 

@@ -13,8 +13,8 @@ import org.webjars.NotFoundException;
 
 @Component
 public class MemberBusinessRules {
-    private MemberRepository memberRepository;
-    private LoanRepository loanRepository;
+    private final MemberRepository memberRepository;
+    private final LoanRepository loanRepository;
 
     public MemberBusinessRules(MemberRepository memberRepository, LoanRepository loanRepository) {
         this.memberRepository = memberRepository;

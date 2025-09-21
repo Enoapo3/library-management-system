@@ -17,6 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/members")
 public class MemberController {
+
     private final MemberService memberService;
 
     public MemberController(MemberService memberService) {

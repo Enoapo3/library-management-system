@@ -2,7 +2,7 @@ package com.turkcell.intro.web.enums;
 
 public enum Status {
     AVAILABLE,
-    INAVAILABLE,
+    ABSENT,
     LOST,
     DAMAGED,
     ARCHIVED,

@@ -15,8 +15,6 @@ import com.turkcell.intro.web.repository.FineRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
 import com.turkcell.intro.web.rules.MemberBusinessRules;
 import jakarta.validation.Valid;
-import jdk.jfr.Registered;
-import org.apache.juli.logging.Log;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
