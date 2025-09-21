@@ -111,9 +111,4 @@ public class BookService {
         List<Book> books = bookRepository.findByFilters(isbn, title, author, status);
         return bookMapper.getAllBooksResponse(books);
     }
-
-    public List<GetAllBookResponse> GetAllBooks(String isbn, String title, String author, Status status) {
-        List<Book> books = bookRepository.findByFilters( isbn, title, author, status);
-        return bookMapper.getAllBooksResponse(books);
-    }
 }
