@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController // Bu sınıf bir REST Controller'dır
-@RequestMapping("/api/loans") // Tüm endpoint'ler /api/loans ile başlar
+@RestController
+@RequestMapping("/api/loans")
 public class LoanController {
 
     private final LoanService loanService;
@@ -24,21 +24,38 @@ public class LoanController {
         this.loanService = loanService;
     }
 
-    // Yeni ödünç oluşturma endpoint'i
+    /**
+     * Creates a new loan for a member and book.
+     *
+     * @param request the request body containing loan creation details
+     * @return a {@link ResponseEntity} containing {@link CreatedLoanResponse} with loan details
+     */
     @PostMapping
     public ResponseEntity<CreatedLoanResponse> createLoan(@RequestBody @Valid CreateLoanRequest request) {
         CreatedLoanResponse response = loanService.createLoan(request); // Servis üzerinden loan oluştur
         return ResponseEntity.ok(response); // 200 OK + response
     }
 
-    // Ödünç iade endpoint'i
+    /**
+     * Processes the return of a loan.
+     *
+     * @param request the request body containing return details
+     * @return a {@link ResponseEntity} with HTTP 200 OK on success
+     */
     @PostMapping("/return")
     public ResponseEntity<Void> returnLoan(@RequestBody @Valid ReturnLoanRequest request) {
         loanService.returnLoan(request);
         return ResponseEntity.ok().build();
     }
-    
-    // Kayıp veya hasarlı kitap durumunu işleme endpoint'i
+
+    /**
+     * Handles cases where a loaned book is lost or damaged.
+     * <p>
+     * Endpoint: {@code POST /api/loans/handle-lost-or-damaged}
+     *
+     * @param request the request body containing loan ID, status, fine amount, and description
+     * @return a {@link ResponseEntity} with HTTP 200 OK on success
+     */
     @PostMapping("/handle-lost-or-damaged")
     public ResponseEntity<Void> handleLostOrDamagedBook(@RequestBody @Valid HandleLostOrDamagedBookRequest request) {
         loanService.handleLostOrDamagedBook(

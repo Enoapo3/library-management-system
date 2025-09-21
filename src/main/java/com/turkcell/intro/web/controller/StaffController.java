@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Personel kontrol katmanı
- */
 @RestController
 @RequestMapping("/api/v1/staffs")
 public class StaffController {
@@ -25,7 +22,10 @@ public class StaffController {
     }
 
     /**
-     * Personel ekleme işlemi
+     * Creates a new staff member.
+     *
+     * @param request the staff creation request containing staff details (validated)
+     * @return the response containing details of the created staff
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -34,7 +34,9 @@ public class StaffController {
     }
 
     /**
-     * Personel güncelleme işlemi
+     * Updates an existing staff member.
+     *
+     * @param request the update request containing the staff ID and new details (validated)
      */
     @PutMapping
     public void update(@Valid @RequestBody UpdateStaffRequest request) {
@@ -42,7 +44,10 @@ public class StaffController {
     }
 
     /**
-     * Kimliğe göre personel getirme işlemi
+     * Retrieves a staff member by its unique identifier.
+     *
+     * @param id the unique identifier of the staff
+     * @return the response containing staff details
      */
     @GetMapping("{id}")
     public GetByIdStaffResponse getById(@PathVariable int id) {
@@ -50,7 +55,9 @@ public class StaffController {
     }
 
     /**
-     * Tüm personelleri getirme işlemi
+     * Retrieves all staff members.
+     *
+     * @return a list of responses containing details of all staff members
      */
     @GetMapping
     public List<GetAllStaffResponse> getAll() {
@@ -58,7 +65,9 @@ public class StaffController {
     }
 
     /**
-     * Personel silme işlemi
+     * Deletes a staff member by its unique identifier.
+     *
+     * @param id the unique identifier of the staff to delete
      */
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

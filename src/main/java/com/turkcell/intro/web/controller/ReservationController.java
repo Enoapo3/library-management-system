@@ -13,9 +13,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Rezervasyon kontrol katmanı
- */
 @RestController
 @RequestMapping("/api/v1/reservations")
 public class ReservationController {
@@ -26,7 +23,10 @@ public class ReservationController {
     }
 
     /**
-     * Rezervasyon ekleme işlemi
+     * Creates a new reservation.
+     *
+     * @param request the request body containing reservation details
+     * @return a {@link CreatedReservationResponse} representing the newly created reservation
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -35,7 +35,9 @@ public class ReservationController {
     }
 
     /**
-     * Rezervasyon iptal etme işlemi
+     * Cancels an active reservation by its ID.
+     *
+     * @param id the unique identifier of the reservation to cancel
      */
     @PostMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -44,7 +46,9 @@ public class ReservationController {
     }
 
     /**
-     * Stok/iade durumunda bir sonraki rezervasyonu yerine getirme
+     * Fulfills the next active reservation when stock is available or a loan is returned.
+     *
+     * @param bookId the unique identifier of the book to check and assign to the next reservation
      */
     @PostMapping("/fulfill-next")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -53,7 +57,9 @@ public class ReservationController {
     }
 
     /**
-     * Rezervasyon güncelleme işlemi
+     * Updates an existing reservation.
+     *
+     * @param request the request body containing updated reservation details
      */
     @PutMapping
     public void update(@Valid @RequestBody UpdateReservationRequest request) {
@@ -61,7 +67,10 @@ public class ReservationController {
     }
 
     /**
-     * Kimliğe göre rezervasyon getirme işlemi
+     * Retrieves a reservation by its ID.
+     *
+     * @param id the unique identifier of the reservation
+     * @return a {@link GetByIdReservationResponse} containing reservation details
      */
     @GetMapping("{id}")
     public GetByIdReservationResponse getById(@PathVariable int id) {
@@ -69,7 +78,9 @@ public class ReservationController {
     }
 
     /**
-     * Tüm rezervasyonları getirme işlemi
+     * Retrieves all reservations.
+     *
+     * @return a list of {@link GetAllReservationResponse} objects
      */
     @GetMapping
     public List<GetAllReservationResponse> getAll() {
@@ -77,7 +88,9 @@ public class ReservationController {
     }
 
     /**
-     * Rezervasyon silme işlemi
+     * Deletes a reservation by its ID.
+     *
+     * @param id the unique identifier of the reservation to delete
      */
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

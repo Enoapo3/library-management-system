@@ -21,22 +21,38 @@ public class BookController {
         this.bookService = bookService;
     }
 
-    // POST /api/books → BookCreateRequest
-    // Yeni bir kitap oluştur
+    /**
+     * Creates a new book in the system.
+     *
+     * @param request the request body containing book details
+     * @return a {@link CreatedBookResponse} representing the created book
+     */
     @PostMapping
     public CreatedBookResponse add(@Valid @RequestBody CreateBookRequest request) {
         return bookService.add(request);
     }
 
-    // PATCH /api/books/{id}/copies?delta=+3 (stok artır/azalt)
-    // Kitap kopya sayısını güncelle
+    /**
+     * Updates the number of available and total copies for a given book.
+     *
+     * @param id    the ID of the book whose copies will be updated
+     * @param delta the number to add (positive) or subtract (negative) from
+     *              the current available and total copies
+     */
     @PatchMapping("/{id}/copies")
     public void updateBookCopies(@PathVariable int id, @RequestParam int delta) {
         bookService.updateBookCopies(id, delta);
     }
 
-    // GET /api/books?isbn=&title=&author=&status=ACTIVE
-    // Kitapları filtreleyerek getir
+    /**
+     * Retrieves a list of books filtered by the given parameters.
+     *
+     * @param isbn   optional ISBN filter
+     * @param title  optional title filter (partial or full match)
+     * @param author optional author filter (partial or full match)
+     * @param status optional book {@link Status} filter
+     * @return a list of {@link GetAllBookResponse} objects matching the filters
+     */
     @GetMapping
     public List<GetAllBookResponse> getAll(
             @RequestParam(required = false) String isbn,

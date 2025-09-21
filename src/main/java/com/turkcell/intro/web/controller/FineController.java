@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Ceza kontrol katmanı
- */
 @RestController
 @RequestMapping("/api/v1/fines")
 public class FineController {
@@ -25,7 +22,10 @@ public class FineController {
     }
 
     /**
-     * Üyeye ait cezaları getirme işlemi
+     * Retrieves all fines belonging to a specific member.
+     *
+     * @param memberId the unique identifier of the member
+     * @return a list of {@link GetAllFineResponse} representing the member's fines
      */
     @GetMapping("/members/{memberId}")
     public List<GetAllFineResponse> getFinesByMemberId(@PathVariable int memberId) {
@@ -33,7 +33,9 @@ public class FineController {
     }
 
     /**
-     * Ceza ödeme işlemi
+     * Pays a fine by its ID.
+     *
+     * @param id the unique identifier of the fine to be paid
      */
     @PostMapping("/{id}/pay")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -42,7 +44,10 @@ public class FineController {
     }
 
     /**
-     * Ceza ekleme işlemi
+     * Creates a new fine.
+     *
+     * @param request the request body containing fine details
+     * @return a {@link CreatedFineResponse} representing the created fine
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -51,7 +56,9 @@ public class FineController {
     }
 
     /**
-     * Ceza güncelleme işlemi
+     * Updates an existing fine.
+     *
+     * @param request the request body containing updated fine details
      */
     @PutMapping
     public void update(@Valid @RequestBody UpdateFineRequest request) {
@@ -59,7 +66,10 @@ public class FineController {
     }
 
     /**
-     * Kimliğe göre ceza getirme işlemi
+     * Retrieves a fine by its ID.
+     *
+     * @param id the unique identifier of the fine
+     * @return a {@link GetByIdFineResponse} representing the fine details
      */
     @GetMapping("{id}")
     public GetByIdFineResponse getById(@PathVariable int id) {
@@ -67,7 +77,9 @@ public class FineController {
     }
 
     /**
-     * Tüm cezaları getirme işlemi
+     * Retrieves all fines.
+     *
+     * @return a list of {@link GetAllFineResponse} representing all fines
      */
     @GetMapping
     public List<GetAllFineResponse> getAll() {
@@ -75,7 +87,9 @@ public class FineController {
     }
 
     /**
-     * Ceza silme işlemi
+     * Deletes a fine by its ID.
+     *
+     * @param id the unique identifier of the fine to be deleted
      */
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
