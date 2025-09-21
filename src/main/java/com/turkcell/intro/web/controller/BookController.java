@@ -34,16 +34,15 @@ public class BookController {
     public void updateBookCopies(@PathVariable int id, @RequestParam int delta) {
         bookService.updateBookCopies(id, delta);
     }
-    
-    // GET /api/books?isbn=&title=&author=&available=true
+
+    // GET /api/books?isbn=&title=&author=&status=ACTIVE
     // Kitapları filtreleyerek getir
     @GetMapping
     public List<GetAllBookResponse> getAll(
             @RequestParam(required = false) String isbn,
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String author,
-            @RequestParam(required = false) Boolean available) {
-        Status status = available != null ? (available ? Status.ACTIVE : Status.INACTIVE) : null;
-        return bookService.GetAllBooks(isbn, title, author, status);
+            @RequestParam(required = false) Status status) {
+        return bookService.getAll(isbn, title, author, status);
     }
 }

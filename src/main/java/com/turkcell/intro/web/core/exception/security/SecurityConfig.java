@@ -25,10 +25,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(authz -> authz
                 // Swagger UI ve API dökümantasyonuna genel erişime izin ver
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                // Kitap API'sine genel erişime izin ver
+                .requestMatchers("/api/books/**").permitAll()
                 // Diğer yaygın uç noktalara genel erişime izin ver
                 .requestMatchers("/api/v1/**").permitAll()
                 // Diğer tüm istekler için kimlik doğrulama gerekli
-                .anyRequest().authenticated()
+                // .anyRequest().authenticated()
+                .anyRequest().permitAll()
             );
         return http.build();
     }
