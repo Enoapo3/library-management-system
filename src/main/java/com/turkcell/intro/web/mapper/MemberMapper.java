@@ -4,6 +4,7 @@ import com.turkcell.intro.web.dto.member.request.CreateMemberRequest;
 import com.turkcell.intro.web.dto.member.response.MemberResponse;
 import com.turkcell.intro.web.entity.Member;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public interface MemberMapper {
 
     Member createMemberRequestToMember(CreateMemberRequest createMemberRequest);
 
+    @Mapping(target = "memberShip", source = "memberShip")
     MemberResponse memberToMemberResponse(Member member);
 
     List<MemberResponse> memberListToMemberResponseList(List<Member> members);

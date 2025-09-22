@@ -7,17 +7,17 @@ public class MemberResponse {
     private String lastName;
     private String email;
     private String phone;
-    private Membership membership;
+    private Membership memberShip;
 
     public MemberResponse() {
     }
 
-    public MemberResponse(String firstName, String lastName, String email, String phone, Membership membership) {
+    public MemberResponse(String firstName, String lastName, String email, String phone, Membership memberShip) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
-        this.membership = membership;
+        this.memberShip = memberShip;
     }
 
     public String getFirstName() {
@@ -52,11 +52,11 @@ public class MemberResponse {
         this.phone = phone;
     }
 
-    public Membership getMembership() {
-        return membership;
+    public Membership getMemberShip() {
+        return memberShip;
     }
 
-    public void setMembership(Membership membership) {
-        this.membership = membership;
+    public void setMemberShip(Membership memberShip) {
+        this.memberShip = memberShip;
     }
 }
