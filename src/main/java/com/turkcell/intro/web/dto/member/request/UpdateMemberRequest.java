@@ -1,6 +1,5 @@
 package com.turkcell.intro.web.dto.member.request;
 
-import com.turkcell.intro.web.enums.Membership;
 import jakarta.validation.constraints.*;
 
 public class UpdateMemberRequest {
@@ -31,7 +30,7 @@ public class UpdateMemberRequest {
     private String phone;
 
     @NotNull
-    private Membership membership;
+    private int membershipLevelId;
 
     public int getId() {
         return id;
@@ -73,11 +72,11 @@ public class UpdateMemberRequest {
         this.phone = phone;
     }
 
-    public Membership getMembership() {
-        return membership;
+    public int getMembershipLevelId() {
+        return membershipLevelId;
     }
 
-    public void setMembership(Membership membership) {
-        this.membership = membership;
+    public void setMembershipLevelId(int membershipLevelId) {
+        this.membershipLevelId = membershipLevelId;
     }
 }

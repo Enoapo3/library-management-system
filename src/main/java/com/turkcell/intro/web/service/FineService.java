@@ -41,14 +41,15 @@ public class FineService {
                        StaffRepository staffRepository,
                        MemberBusinessRules memberBusinessRules,
                        StaffBusinessRules staffBusinessRules,
-                       FineBusinessRules fineBusinessRules) {
+                       FineBusinessRules fineBusinessRules,
+                       FineMapper fineMapper) {
         this.fineRepository = fineRepository;
         this.memberRepository = memberRepository;
         this.staffRepository = staffRepository;
         this.memberBusinessRules = memberBusinessRules;
         this.staffBusinessRules = staffBusinessRules;
         this.fineBusinessRules = fineBusinessRules;
-        this.fineMapper = FineMapper.INSTANCE;
+        this.fineMapper = fineMapper;
     }
 
     /**

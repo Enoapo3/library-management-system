@@ -1,23 +1,31 @@
 package com.turkcell.intro.web.dto.member.response;
 
-import com.turkcell.intro.web.enums.Membership;
-
 public class MemberResponse {
+    private int id;
     private String firstName;
     private String lastName;
     private String email;
     private String phone;
-    private Membership memberShip;
+    private int membershipLevelId;
 
     public MemberResponse() {
     }
 
-    public MemberResponse(String firstName, String lastName, String email, String phone, Membership memberShip) {
+    public MemberResponse(int id, String firstName, String lastName, String email, String phone, int membershipLevelId) {
+        this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
-        this.memberShip = memberShip;
+        this.membershipLevelId = membershipLevelId;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getFirstName() {
@@ -52,11 +60,11 @@ public class MemberResponse {
         this.phone = phone;
     }
 
-    public Membership getMemberShip() {
-        return memberShip;
+    public int getMembershipLevelId() {
+        return membershipLevelId;
     }
 
-    public void setMemberShip(Membership memberShip) {
-        this.memberShip = memberShip;
+    public void setMembershipLevelId(int membershipLevelId) {
+        this.membershipLevelId = membershipLevelId;
     }
 }

@@ -171,31 +171,7 @@ public class ReservationService {
     public List<GetAllReservationResponse> getAll() {
         List<Reservation> reservationList = reservationRepository.findAllWithMember();
 
-        // Debug: Check if members are loaded
-        for (Reservation reservation : reservationList) {
-            System.out.println("Reservation ID: " + reservation.getReservationId());
-            if (reservation.getMember() != null) {
-                System.out.println("Member loaded: " + reservation.getMember().getFirstName() + " " + reservation.getMember().getLastName());
-            } else {
-                System.out.println("Member is null for reservation ID: " + reservation.getReservationId());
-            }
-
-            if (reservation.getBook() != null) {
-                System.out.println("Book loaded: " + reservation.getBook().getTitle());
-            } else {
-                System.out.println("Book is null for reservation ID: " + reservation.getReservationId());
-            }
-        }
-
-        List<GetAllReservationResponse> responseList = reservationMapper.reservationListToGetAllReservationResponseList(reservationList);
-
-        // Debug: Check the mapped responses
-        for (GetAllReservationResponse response : responseList) {
-            System.out.println("Mapped reservation ID: " + response.getReservationId());
-            System.out.println("Mapped memberName: " + response.getMemberName());
-        }
-
-        return responseList;
+        return reservationMapper.reservationListToGetAllReservationResponseList(reservationList);
     }
 
     /**

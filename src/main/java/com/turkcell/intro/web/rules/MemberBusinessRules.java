@@ -4,20 +4,22 @@ import com.turkcell.intro.web.core.exception.type.BusinessException;
 import com.turkcell.intro.web.dto.member.request.UpdateMemberRequest;
 import com.turkcell.intro.web.entity.Member;
 import com.turkcell.intro.web.enums.LoanStatus;
-import com.turkcell.intro.web.enums.Membership;
 import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.repository.LoanRepository;
 import com.turkcell.intro.web.repository.MemberRepository;
+import com.turkcell.intro.web.service.MembershipLevelService;
 import org.springframework.stereotype.Component;
 
 @Component
 public class MemberBusinessRules {
     private final MemberRepository memberRepository;
     private final LoanRepository loanRepository;
+    private final MembershipLevelService membershipLevelService;
 
-    public MemberBusinessRules(MemberRepository memberRepository, LoanRepository loanRepository) {
+    public MemberBusinessRules(MemberRepository memberRepository, LoanRepository loanRepository, MembershipLevelService membershipLevelService) {
         this.memberRepository = memberRepository;
         this.loanRepository = loanRepository;
+        this.membershipLevelService = membershipLevelService;
     }
 
     public Member memberShouldExistWithGivenId(int id) {
@@ -42,8 +44,8 @@ public class MemberBusinessRules {
             member.setPhone(updateMemberRequest.getPhone());
         }
 
-        if (updateMemberRequest.getMembership() != null) {
-            member.setMemberShip(updateMemberRequest.getMembership());
+        if (updateMemberRequest.getMembershipLevelId() != 0) {
+            member.setMembershipLevel(membershipLevelService.getById(updateMemberRequest.getMembershipLevelId()));
         }
     }
     
@@ -54,13 +56,18 @@ public class MemberBusinessRules {
         }
     }
     
-    // Üyelik seviyelerine göre kitap kiralama adedi kuralı gold ise 5 adet standart ise 3 adet
+    // Üyelik seviyelerine göre kitap kiralama adedi kuralı
     public void checkLoanLimit(Member member) {
-        int maxLoans = (member.getMemberShip() == Membership.GOLD) ? 5 : 3;
+        // MembershipLevel bilgisine göre kiralama limitini belirle
+        int maxLoans = 3; // Varsayılan olarak STANDARD
+        if (member.getMembershipLevel() != null) {
+            maxLoans = member.getMembershipLevel().getMaxLoans();
+        }
+        
         int activeLoans = loanRepository.countByMemberIdAndStatus(member.getId(), LoanStatus.OPEN);
         
         if (activeLoans >= maxLoans) {
-            throw new BusinessException("Üyelik seviyenize göre maksimum ödünç alma limitinize ulaştınız. (GOLD: 5, STANDARD: 3)");
+            throw new BusinessException("Üyelik seviyenize göre maksimum ödünç alma limitinize ulaştınız. (Maksimum: " + maxLoans + ")");
         }
     }
     

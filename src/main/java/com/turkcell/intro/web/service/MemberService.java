@@ -35,7 +35,7 @@ public class MemberService {
         this.memberRepository = memberRepository;
         this.fineRepository = fineRepository;
         this.memberBusinessRules = memberBusinessRules;
-        this.memberMapper = MemberMapper.INSTANCE;
+        this.memberMapper = memberMapper;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -63,7 +63,7 @@ public class MemberService {
      */
     public MemberResponse update(@Valid UpdateMemberRequest updateMemberRequest) {
         Member member = memberBusinessRules.memberShouldExistWithGivenId(updateMemberRequest.getId());
-        memberBusinessRules.setAttributesIfExist(member, updateMemberRequest);
+        member = memberMapper.updateMemberRequestToMember(updateMemberRequest);
         member = memberRepository.save(member);
         return memberMapper.memberToMemberResponse(member);
     }

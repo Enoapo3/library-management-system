@@ -8,7 +8,6 @@ import com.turkcell.intro.web.dto.loan.response.GetAllLoanResponse;
 import com.turkcell.intro.web.dto.loan.response.GetLoanByIdResponse;
 import com.turkcell.intro.web.entity.*;
 import com.turkcell.intro.web.enums.LoanStatus;
-import com.turkcell.intro.web.enums.Membership;
 import com.turkcell.intro.web.enums.Status;
 import com.turkcell.intro.web.mapper.LoanMapper;
 import com.turkcell.intro.web.repository.BookRepository;
@@ -106,8 +105,11 @@ public class LoanService {
         loan.setBook(book);
         loan.setLoanDate(request.getLoanDate());
 
-        // 10. Geri getirme tarihi hesapla (14 / 21 gün)
-        int daysToAdd = (member.getMemberShip() == Membership.GOLD) ? 21 : 14;
+        // 10. Geri getirme tarihi hesapla (MembershipLevel'a göre gün sayısı)
+        int daysToAdd = 14; // Varsayılan olarak 14 gün
+        if (member.getMembershipLevel() != null) {
+            daysToAdd = member.getMembershipLevel().getLoanDays();
+        }
         Date dueDate = addDays(request.getLoanDate(), daysToAdd);
         loan.setDueDate(dueDate);
         loan.setReturned(false);

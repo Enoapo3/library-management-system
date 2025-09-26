@@ -3,52 +3,39 @@ package com.turkcell.intro.web.core.exception;
 import com.turkcell.intro.web.core.exception.detail.ExceptionDetails;
 import com.turkcell.intro.web.core.exception.detail.ValidationExceptionDetails;
 import com.turkcell.intro.web.core.exception.type.BusinessException;
-import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler
 {
-    @ExceptionHandler({BusinessException.class})
+    @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ExceptionDetails handleBusinessException(BusinessException businessException)
+    public ValidationExceptionDetails handleValidationException(MethodArgumentNotValidException ex)
     {
-        return new ExceptionDetails(businessException.getMessage());
+        return new ValidationExceptionDetails(
+                "Validasyon hatası",
+                ex.getBindingResult().getAllErrors());
     }
 
-    /*
-
-    @ExceptionHandler({BusinessException.class})
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ExceptionDetails handleNotFoundException(BusinessException notFoundException)
-    {
-        return new ExceptionDetails(notFoundException.getMessage());
-    }
-    */
-
-    @ExceptionHandler({MethodArgumentNotValidException.class})
+    // Her ex. handler fırlayan ex'ı parametre olarak alır.
+    @ExceptionHandler(BusinessException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ValidationExceptionDetails handleValidationException(MethodArgumentNotValidException methodArgumentNotValidException)
+    public ExceptionDetails handleBusinessException(BusinessException e)
     {
-        List<ObjectError> errors = new ArrayList<>();
-        errors.addAll(methodArgumentNotValidException.getBindingResult().getFieldErrors());
-        errors.addAll(methodArgumentNotValidException.getBindingResult().getGlobalErrors());
-
-        return new ValidationExceptionDetails("Validation Failed", errors);
+        return new ExceptionDetails(e.getMessage());
     }
 
-    @ExceptionHandler({ConstraintViolationException.class})
+    @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ExceptionDetails handleConstraintViolationException(ConstraintViolationException constraintViolationException)
+    public String handleRuntimeException()
     {
-        return new ExceptionDetails(constraintViolationException.getMessage());
+        return "Runtime Error";
     }
 }

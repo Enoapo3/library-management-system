@@ -1,7 +1,6 @@
 package com.turkcell.intro.web.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.turkcell.intro.web.enums.Membership;
 import com.turkcell.intro.web.enums.Status;
 import jakarta.persistence.*;
 
@@ -40,9 +39,10 @@ public class Member
     @Column(name = "phone")
     private String phone;
 
-    @Column(name = "membership_level")
-    @Enumerated(EnumType.STRING)
-    private Membership memberShip;
+    // Üyelik seviyesi için yeni ilişki
+    @ManyToOne
+    @JoinColumn(name = "membershiplevel_id")
+    private MembershipLevel membershipLevel;
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
@@ -132,12 +132,13 @@ public class Member
         this.reservations = reservations;
     }
 
-    public Membership getMemberShip() {
-        return memberShip;
+    // Yeni getter ve setter metodları
+    public MembershipLevel getMembershipLevel() {
+        return membershipLevel;
     }
 
-    public void setMemberShip(Membership memberShip) {
-        this.memberShip = memberShip;
+    public void setMembershipLevel(MembershipLevel membershipLevel) {
+        this.membershipLevel = membershipLevel;
     }
 
     public String getPassword() {
